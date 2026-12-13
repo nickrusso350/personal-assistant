@@ -12,8 +12,12 @@ DROPPED, ZONE UNKNOWN, and destinations' own DESTINATION UNKNOWN). Each case's "
 "log"}) is checked exactly; a mismatch prints FAIL, and a case with no
 "expected" prints UNPINNED and also counts as a failure, so a case added
 without a pin cannot pass silently. "line_cases" feed one fact-sheet row to
-wavetops._line, for rows the cases do not reach. Any failure exits
-non-zero. An md5 over the result lines closes the run.
+wavetops._line, for rows the cases do not reach. "title_cases" (added
+2026-12-12 for the title strip, R6) feed one summary to
+wavetops._spoken_title: parenthesis pairs and dollar amounts, the tidy
+rules, the unmatched and emptied titles, and titles the strip must leave
+alone. Any failure exits non-zero. An md5 over the result lines closes the
+run.
 
 The fixtures' airport codes are invented and are in neither destination
 table, so for the run destinations._overrides is replaced in memory by the
@@ -120,7 +124,16 @@ def main():
             print(f"{status} line {case['name']}")
             print(f"    | {got}")
             print(f"    clause: {case['clause']}")
-    print(f"\ncases: {len(doc['cases'])}  line cases: {len(doc['line_cases'])}")
+        for case in doc["title_cases"]:
+            got = wavetops._spoken_title(case["summary"])
+            status = verdict(case.get("expected"), got)
+            failures += status != "PASS"
+            results.append(f"title {case['name']}: {got}")
+            print(f"{status} title {case['name']}")
+            print(f"    | {case['summary']!r} -> {got!r}")
+            print(f"    clause: {case['clause']}")
+    print(f"\ncases: {len(doc['cases'])}  line cases: {len(doc['line_cases'])}"
+          f"  title cases: {len(doc['title_cases'])}")
     print(f"identity failures: {identity}")
     print(f"real overrides loader restored: {destinations._overrides is real}")
     digest = hashlib.md5("\n".join(results).encode()).hexdigest()

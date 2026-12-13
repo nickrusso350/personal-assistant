@@ -1,5 +1,5 @@
 {
- "about": "Wave-tops script fixtures (ruled 2026-11-23). Self-authored: every name, code, place and address is invented (QXA-QXD are not airport codes in the snapshot); dates are synthetic, run date Sunday 2027-03-07, all inside standard time. Records are in the persisted grouping (_log_records) shape. 'overrides' is the in-memory destination table test_wavetops_script.py swaps in for the run and restores after; no file is written. 'cases' run through wavetops.script(); 'line_cases' feed one fact-sheet row to wavetops._line for rows select() cannot reach. Expectations are pinned from a captured run Nick read, never typed ahead of it. Re-pinned 2026-11-25 (R1-R19): stays are titled 'Stay: ' and carry the build_records start/end roles; the trip is a ranked tier-2 item; multi-day entries, entries under way, texts and the calendar member that speaks added; pinned from a captured run read before pinning.",
+ "about": "Wave-tops script fixtures (ruled 2026-11-23). Self-authored: every name, code, place and address is invented (QXA-QXD are not airport codes in the snapshot); dates are synthetic, run date Sunday 2027-03-07, all inside standard time. Records are in the persisted grouping (_log_records) shape. 'overrides' is the in-memory destination table test_wavetops_script.py swaps in for the run and restores after; no file is written. 'cases' run through wavetops.script(); 'line_cases' feed one fact-sheet row to wavetops._line for rows select() cannot reach. Expectations are pinned from a captured run Nick read, never typed ahead of it. Re-pinned 2026-11-25 (R1-R19): stays are titled 'Stay: ' and carry the build_records start/end roles; the trip is a ranked tier-2 item; multi-day entries, entries under way, texts and the calendar member that speaks added; pinned from a captured run read before pinning. Re-pinned 2026-12-12 (cap of three, ruled that day): the cases the cap changes were re-pinned, several with records removed so each still shows its own clause under a cap of three, and cases added; pinned from a captured run read before pinning (three byte-identical passes). Added 2026-12-12 (R6, title stripping, ruled that day): three cases whose titles carry parentheses and dollar amounts, and 'title_cases', which feed one summary to wavetops._spoken_title; pinned from a captured run read before pinning.",
  "overrides": {
   "QXB": "Fixtureville",
   "QXC": "Sample City"
@@ -1692,7 +1692,7 @@
   },
   {
    "name": "trip_cut_by_cap",
-   "clause": "R5: five tier-1 meetings fill the cap; the stay's trip item is tier 2 and is cut - CAP CUT 1, no trip line (until 11/24 the trip line took a slot and dropped a meeting)",
+   "clause": "R5: three tier-1 meetings fill the cap; the stay's trip item is tier 2 and is cut - CAP CUT 1, no trip line (two meetings removed 2026-12-12 so tier 1 exactly fills a cap of three)",
    "run_date": "2027-03-07",
    "grouping": {
     "groups": [
@@ -1721,26 +1721,6 @@
        "r3"
       ],
       "primary": "r3",
-      "container": null,
-      "render_zone": null,
-      "end_render_zone": null,
-      "conflicts": []
-     },
-     {
-      "members": [
-       "r4"
-      ],
-      "primary": "r4",
-      "container": null,
-      "render_zone": null,
-      "end_render_zone": null,
-      "conflicts": []
-     },
-     {
-      "members": [
-       "r5"
-      ],
-      "primary": "r5",
       "container": null,
       "render_zone": null,
       "end_render_zone": null,
@@ -1817,44 +1797,6 @@
       "identifiers": []
      },
      {
-      "id": "r4",
-      "ref": [
-       "event",
-       "fx-r4",
-       "single"
-      ],
-      "kind": "event",
-      "source": "calendar",
-      "date": "2027-03-11",
-      "time": "09:00",
-      "zone": "America/New_York",
-      "end_time": "11:00",
-      "end_zone": "America/New_York",
-      "end_date": null,
-      "summary": "Fixture session four",
-      "location": "1 Example Way, Fixtureville, EX 00000",
-      "identifiers": []
-     },
-     {
-      "id": "r5",
-      "ref": [
-       "event",
-       "fx-r5",
-       "single"
-      ],
-      "kind": "event",
-      "source": "calendar",
-      "date": "2027-03-12",
-      "time": "09:00",
-      "zone": "America/New_York",
-      "end_time": "10:00",
-      "end_zone": "America/New_York",
-      "end_date": null,
-      "summary": "Fixture session five",
-      "location": "1 Example Way, Fixtureville, EX 00000",
-      "identifiers": []
-     },
-     {
       "id": "r6",
       "ref": [
        "event",
@@ -1880,13 +1822,11 @@
      "Good Evening Nick.",
      "Monday at 9 AM, Fixture session one.",
      "Tuesday at 9 AM, Fixture session two.",
-     "Wednesday at 9 AM, Fixture session three.",
-     "Thursday at 9 AM, Fixture session four.",
-     "Friday at 9 AM, Fixture session five."
+     "Wednesday at 9 AM, Fixture session three."
     ],
     "log": [
      "WAVETOPS CAP CUT 1",
-     "WAVETOPS SELECT 5 of 6 groups"
+     "WAVETOPS SELECT 3 of 4 groups"
     ]
    }
   },
@@ -2940,6 +2880,335 @@
      "WAVETOPS SELECT 0 of 2 groups: no vital groups"
     ]
    }
+  },
+  {
+   "name": "title_strip_reaches_script",
+   "clause": "R6 (2026-12-12): the strip reaches the pattern script. An amount in parentheses goes with its pair; an amount outside them goes and the dash it leaves is trimmed; a title the strip empties is 'untitled event', never dropped.",
+   "run_date": "2027-03-07",
+   "grouping": {
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r3"
+      ],
+      "primary": "r3",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null,
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-r1",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-08",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture dues payment ($125.00)",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-r2",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-09",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture storage fee - $45",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     },
+     {
+      "id": "r3",
+      "ref": [
+       "event",
+       "fx-r3",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-10",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "(tentative)",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     }
+    ]
+   },
+   "expected": {
+    "lines": [
+     "Good Evening Nick.",
+     "Monday at 9 AM, Fixture dues payment.",
+     "Tuesday at 9 AM, Fixture storage fee.",
+     "Wednesday at 9 AM, untitled event."
+    ],
+    "log": [
+     "WAVETOPS SELECT 3 of 3 groups"
+    ]
+   }
+  },
+  {
+   "name": "title_strip_text_and_unmatched",
+   "clause": "R6: a text's '[text] ' tag is cut first, then the strip; parentheses with no amount go; an unmatched parenthesis is left as typed.",
+   "run_date": "2027-03-07",
+   "grouping": {
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r3"
+      ],
+      "primary": "r3",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null,
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "commitment",
+       "imsg:fx-r1:0"
+      ],
+      "kind": "appointment",
+      "source": "imessage",
+      "date": "2027-03-08",
+      "time": "19:00",
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": null,
+      "summary": "[text] Fixture dinner (bring the sample)",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-r2",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-09",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture review (bring laptop",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     },
+     {
+      "id": "r3",
+      "ref": [
+       "event",
+       "fx-r3",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-10",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Sample lunch (east room), then a fixture walk",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     }
+    ]
+   },
+   "expected": {
+    "lines": [
+     "Good Evening Nick.",
+     "Monday at 7 PM, Fixture dinner.",
+     "Tuesday at 9 AM, Fixture review (bring laptop.",
+     "Wednesday at 9 AM, Sample lunch, then a fixture walk."
+    ],
+    "log": [
+     "WAVETOPS SELECT 3 of 3 groups"
+    ]
+   }
+  },
+  {
+   "name": "title_strip_decides_nothing",
+   "clause": "R6: the tests that decide read the raw summary, before the strip. 'Task: ' behind a parenthesis pair is not at the start of the raw title, so the entry is in, though its spoken title begins 'Task:'; a stay whose raw title begins 'Stay: ' is a trip whatever its parentheses hold; a title that only becomes 'Car rental ...' after the strip is still an entry beside no flight.",
+   "run_date": "2027-03-07",
+   "grouping": {
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r3"
+      ],
+      "primary": "r3",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null,
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-r1",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-08",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "(draft) Task: fixture filing",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-r2",
+       "start"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-09",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-11",
+      "summary": "Stay: Fixture Inn (conf sample)",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     },
+     {
+      "id": "r3",
+      "ref": [
+       "event",
+       "fx-r3",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-10",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "($20) Car rental pick-up: Fixtureville",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     }
+    ]
+   },
+   "expected": {
+    "lines": [
+     "Good Evening Nick.",
+     "Monday at 9 AM, Task: fixture filing.",
+     "Traveling to Fixtureville, Tuesday through Thursday.",
+     "Wednesday at 9 AM, Car rental pick-up: Fixtureville."
+    ],
+    "log": [
+     "WAVETOPS SELECT 3 of 3 groups"
+    ]
+   }
   }
  ],
  "line_cases": [
@@ -3081,6 +3350,176 @@
     "under_way": true
    },
    "expected": "Fixture course, continues past the week."
+  }
+ ],
+ "title_cases": [
+  {
+   "name": "amount_in_parentheses",
+   "clause": "An amount inside a pair goes with the pair.",
+   "summary": "Fixture dues payment ($125.00)",
+   "expected": "Fixture dues payment"
+  },
+  {
+   "name": "amount_outside",
+   "clause": "An amount outside parentheses is removed; the doubled space collapses.",
+   "summary": "Pay $1,200 for fixture storage",
+   "expected": "Pay for fixture storage"
+  },
+  {
+   "name": "amount_outside_end_trim",
+   "clause": "The dash an amount leaves dangling at the end is trimmed.",
+   "summary": "Fixture storage fee - $45",
+   "expected": "Fixture storage fee"
+  },
+  {
+   "name": "amount_at_start_lead_trim",
+   "clause": "The colon an amount leaves dangling at the start is trimmed.",
+   "summary": "$45: fixture storage fee",
+   "expected": "fixture storage fee"
+  },
+  {
+   "name": "amount_shapes",
+   "clause": "$5, $1,200 and $45.00 are amounts; a closing period after one is closing punctuation.",
+   "summary": "Fixture fees $5 $1,200 $45.00.",
+   "expected": "Fixture fees"
+  },
+  {
+   "name": "amount_then_comma",
+   "clause": "Recorded wart: the amount pattern allows commas inside the number, so a comma straight after an amount goes with it.",
+   "summary": "Pay $1,200, then a fixture lunch",
+   "expected": "Pay then a fixture lunch"
+  },
+  {
+   "name": "amount_suffix_wart",
+   "clause": "Recorded wart: '$50k' loses '$50' and keeps 'k'.",
+   "summary": "Fixture budget $50k review",
+   "expected": "Fixture budget k review"
+  },
+  {
+   "name": "dollar_sign_no_digit",
+   "clause": "A '$' with no digit after it is not an amount: unchanged.",
+   "summary": "Fixture $ club and US$ sample",
+   "expected": "Fixture $ club and US$ sample"
+  },
+  {
+   "name": "worded_amount",
+   "clause": "'50 dollars' and 'USD 50' are not matched: unchanged.",
+   "summary": "Fixture fee 50 dollars or USD 50",
+   "expected": "Fixture fee 50 dollars or USD 50"
+  },
+  {
+   "name": "parentheses_no_amount",
+   "clause": "A pair with no amount is removed with its contents.",
+   "summary": "Fixture review (bring laptop)",
+   "expected": "Fixture review"
+  },
+  {
+   "name": "parentheses_mid_comma",
+   "clause": "The space a pair leaves before a comma is removed.",
+   "summary": "Sample lunch (east room), then a fixture walk",
+   "expected": "Sample lunch, then a fixture walk"
+  },
+  {
+   "name": "parentheses_nested",
+   "clause": "A nested pair goes from the inside out.",
+   "summary": "Fixture class (room (north) B) notes",
+   "expected": "Fixture class notes"
+  },
+  {
+   "name": "parentheses_two_pairs",
+   "clause": "Every pair goes.",
+   "summary": "Sample (first) lunch (second)",
+   "expected": "Sample lunch"
+  },
+  {
+   "name": "parentheses_glued",
+   "clause": "A pair with no spaces round it leaves one space.",
+   "summary": "Fixture(sample)review",
+   "expected": "Fixture review"
+  },
+  {
+   "name": "parentheses_newline",
+   "clause": "A pair may span a newline.",
+   "summary": "Fixture (first\nsecond) plan",
+   "expected": "Fixture plan"
+  },
+  {
+   "name": "parentheses_before_question",
+   "clause": "Closing punctuation left at the end by a pair is stripped as before.",
+   "summary": "Fixture review? (maybe)",
+   "expected": "Fixture review"
+  },
+  {
+   "name": "unmatched_open",
+   "clause": "An unmatched '(' is left as typed, contents included.",
+   "summary": "Fixture review (bring laptop",
+   "expected": "Fixture review (bring laptop"
+  },
+  {
+   "name": "unmatched_close",
+   "clause": "An unmatched ')' is left as typed.",
+   "summary": "Fixture review) notes",
+   "expected": "Fixture review) notes"
+  },
+  {
+   "name": "unmatched_open_with_amount",
+   "clause": "An amount after an unmatched '(' is still removed; the '(' stays.",
+   "summary": "Fixture dues ($50",
+   "expected": "Fixture dues ("
+  },
+  {
+   "name": "emptied_by_parentheses",
+   "clause": "A title that is one pair is 'untitled event'.",
+   "summary": "(tentative)",
+   "expected": "untitled event"
+  },
+  {
+   "name": "emptied_by_amount",
+   "clause": "A title that is one amount is 'untitled event'.",
+   "summary": "$50",
+   "expected": "untitled event"
+  },
+  {
+   "name": "emptied_by_both",
+   "clause": "A pair, a dash and an amount: nothing is left, 'untitled event'.",
+   "summary": "($50) - $5",
+   "expected": "untitled event"
+  },
+  {
+   "name": "untouched_trailing_dash",
+   "clause": "No pair and no amount: the end trim does not run, the dash stays.",
+   "summary": "Fixture review -",
+   "expected": "Fixture review -"
+  },
+  {
+   "name": "untouched_colon_comma",
+   "clause": "No pair and no amount: unchanged, trailing comma included.",
+   "summary": "Fixture: review,",
+   "expected": "Fixture: review,"
+  },
+  {
+   "name": "brackets_not_parentheses",
+   "clause": "Square and curly brackets are not parentheses: unchanged.",
+   "summary": "Fixture [draft] {second} plan",
+   "expected": "Fixture [draft] {second} plan"
+  },
+  {
+   "name": "swap_inside_pair",
+   "clause": "Strip before swap: a swap token inside a pair goes with the pair; one outside still swaps.",
+   "summary": "Lunch w/ Sample (re: fixture budget)",
+   "expected": "Lunch with Sample"
+  },
+  {
+   "name": "swap_token_made_whole",
+   "clause": "Recorded edge: 're:' glued to a pair becomes a whole token after the strip, and swaps.",
+   "summary": "re:(sample) fixture budget",
+   "expected": "regarding fixture budget"
+  },
+  {
+   "name": "not_a_string",
+   "clause": "A summary that is not a string is 'untitled event'.",
+   "summary": null,
+   "expected": "untitled event"
   }
  ]
 }

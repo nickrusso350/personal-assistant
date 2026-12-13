@@ -641,3 +641,69 @@ Reopen triggers:
 - The same title spoken on back-to-back days: reopens joining separate one-day entries that share a title (R9 covers only one multi-day entry).
 - A drive trip missing from a script: reopens R6 (a hotel known only by a booking email).
 - A `WAVETOPS CAP CUT` line in a live week: reopens the cap and the ranking. On record: the replay of the live 11-19 file already prints `CAP CUT 1`, on that file's own Thursday date rather than a Sunday run.
+
+## Rulings 2026-12-12 (cap of three; word budget; title strip; length-only scripts)
+
+Built in `wavetops.py`, its three test harnesses and three fixture files. Nothing on the 07:00 path: neither `deliver.py`'s nor `watchdog.py`'s import closure includes `wavetops` or `destinations`, so no kickstart was owed. `handoff()` is still a stub.
+
+Basis for the table: a $0 count of the 11/25 second read. With the cap at five, 29 of 68 scripts ran over 37 words, and every script of four or five items did (15 of 15, 7 of 7); the length follows the number of items.
+
+- **R1.** The cap drops from five items to three (`CAP`). The ranking, the silences-before-cap order and the `WAVETOPS CAP CUT` line are unchanged. Supersedes "hard cap five" (10/30) and "the cap of five stands" (11/25, R5).
+- **R2.** The whole script, greeting included, is at most 37 words: `WORD_BUDGET`, one named constant.
+- **R3.** The model is told the budget in the prompt, and code counts the returned script as a new check beside the fact checks. Ruled on the Step 1 report: the model is told 34 (`MODEL_WORD_BUDGET`, the budget minus the greeting's three words, since code writes the greeting); the log lines state the whole script against 37. Prompt rule 11, approved as written and placed last: "The script is at most 34 words in all, counting every word on every line; "2:24 PM" counts as two words. To fit, shorten titles and join items on the same day. Never leave out an item, a day, a time, a zone or a destination." The word check runs last, as check (e); its reason is `check e words <count> of <budget>`.
+- **R4, as amended by R8.** Over budget gets the one retry, with a note stating the count and the limit in the model's own frame (its lines against 34): `RETRY_NOTES["check e"]`. What follows a second failure is R8's.
+- **R5.** A pattern fallback script over the budget is delivered as is, with one line, `WAVETOPS SCRIPT OVER BUDGET <count>`.
+- **R6.** Before a title reaches the script, code removes every matched pair of parentheses with its contents and every dollar amount (`_strip_title`, called first in `_spoken_title`). Spoken side only: it is the fact sheet's title, so the model's script and the pattern fallback both get the cleaned title. Exact patterns, no scoring. The daily digest, the grouping files and state are untouched. Ruled on the Step A report, as proposed:
+  - Parenthesis pair `\([^()]*\)`, replaced by a space and repeated until none is left, so a nested pair goes from the inside out. Dollar amount `\$\d[\d,]*(?:\.\d+)?`. Parentheses first, then amounts.
+  - An unmatched parenthesis is left as typed; an amount after one is still removed.
+  - Only a title the strip changed is tidied: a space before `, . ; : ! ?` is removed, and a comma, semicolon, colon, hyphen or dash left at either end is trimmed. A title with no pair and no amount comes out byte-identical to before.
+  - A title the strip empties is `untitled event` (the 11/23 rule); the item is never dropped.
+  - Every test that decides reads the record's raw summary and runs before the strip: the `Stay` prefixes, `Car rental`, `Task: `, the `[text] ` tag, the airport pair. The swap list runs after it.
+- **R7, replaced the same day by R8.** The length fallbacks stay as built; revisit after the first real clip.
+- **R8.** An attempt that fails check (e) and nothing else is kept as a candidate. After the two attempts, when none passed outright and at least one candidate exists, the greeting plus the shortest candidate is delivered (a tie goes to the later attempt), with one line, `WAVETOPS SCRIPT MODEL over budget <count> attempt <n>`, the count being the whole script's words. No `FALLBACK` line and no pattern script in that case. Check (e) is the last statement of `check_script()`, so a reason beginning `check e` means every other check passed.
+- **R9.** The pattern fallback is reserved for weeks with no candidate: both attempts failed a fact, phrase or format check, were truncated, or raised. R5's `OVER BUDGET` line stays on that path.
+- **R10.** The retry for check (e) and its note stay as built.
+- **Added on the Steps F and G report.** When a candidate is delivered and the second attempt failed for a reason other than check (e), one line comes ahead of the closing line: `WAVETOPS SCRIPT ATTEMPT 2 <reason>`. No title or value in it.
+- **Nick's reason for R8.** The script should sound like a person every week; if scripts keep running long, the remedy is to reassess what counts as a wave-top, not the machine voice.
+
+Log lines after this build, none carrying a title, a value or an id: `WAVETOPS SCRIPT MODEL ok attempt <1|2>`; `WAVETOPS SCRIPT RETRY <reason>`; `WAVETOPS SCRIPT ATTEMPT 2 <reason>`; `WAVETOPS SCRIPT MODEL over budget <count> attempt <1|2>`; `WAVETOPS SCRIPT FALLBACK <reason>`; `WAVETOPS SCRIPT OVER BUDGET <count>`.
+
+Code's readings, not ruled:
+- A word is a whitespace-separated run (`_word_count`), so "2:24 PM" is two words and the greeting is three.
+- The budget goes into the prompt before the sheet does, so a title holding the bytes `{budget}` stays as typed.
+- `WAVETOPS SCRIPT OVER BUDGET` is printed by `model_script()`'s fallback path only, never by a direct `script()` call.
+- The strip replaces a pair or an amount with one space, so "a(b)c" is spoken "a c".
+- The end trim takes `, ; : -` and the en and em dash from both ends of a stripped title; `. ? !` are still stripped from the end only.
+- The strip runs before the swap, so a swap token inside a pair goes with the pair.
+- A candidate's count is the whole script's, greeting included; candidates order by (count, later attempt first).
+- A candidate is delivered even in a week whose pattern script would have fit the budget. That is R8 as written; it is listed because the 7 measured weeks are all this case.
+- The `ATTEMPT 2` line is printed for a raised call and a truncated reply as well as a failed check.
+- Fixture cases the cap changed were re-pinned, several with records removed so each still shows its own clause under a cap of three.
+
+Measured, 72 grouping files (46 backfill, 26 live through 11-25), each file's own date as run date:
+- The cap: three cuts 22 weeks and 31 items (30 calendar entries, 1 trip, no flight); five cut 2 and 2. Items ranked per week before the cap: 0 in 4 weeks, 1 in 14, 2 in 20, 3 in 12, 4 in 15, 5 in 5, 6 in 2.
+- First paid read (cap and budget, before the strip): 76 calls; 68 scripts, 4 clear weeks; 60 passed first try, 0 on retry, 8 fell back (`check e words` 7, `check a clock` 1). No model-written script over 37 (longest 37); 2 pattern fallbacks at 38, each with its `OVER BUDGET` line. Three-item scripts: median 33.5 words. The count-carrying retry rescued none of the 7: the second attempt was shorter in 3, longer in 2, the same in 2, and never within the limit. Predictions: 0 model-written over 37 held; 5 or fewer length fallbacks missed (7); three-item median between 30 and 37 held.
+- The strip ($0): 53 of 117 spoken title rows change, 14 distinct titles of 33, in 42 weeks (30 backfill, 12 live). All 14 by parentheses. The one dollar amount in the corpus sits inside a pair (1 title, 13 rows); an amount outside parentheses, the end trim and the space-before-punctuation rule are proven by fixture only. Selection and silences identical in 72 of 72 files. Prediction of 10 or fewer distinct titles missed (14).
+- Second paid read (the 42 weeks whose fact sheet the strip changed): 52 calls; 32 passed first try, 2 on retry, 8 fell back — the same eight weeks for the same reasons. No script of either kind over 37 or holding a dollar sign or a parenthesis (Step 3, same weeks: 3 and 8); 0 `OVER BUDGET` lines. Two one-item weeks (backfill 10-14, 10-15) went from first try to retry on `check c phrase`. Of the 42 scripts 15 are shorter than before the strip, 14 the same, 13 longer. All four predictions held.
+- R8 ($0, the second read's saved replies fed back through the build): the seven length weeks deliver the model's script at 40, 42, 38, 38, 38, 40 and 39 words (09-14, 10-09 through 10-13, 10-27), all attempt 2, two of them ties; 09-12 still falls back on `check a clock`. Standing result: 67 model-written, 1 fallback, 4 clear. All predictions held. No live `MODEL over budget` or `ATTEMPT 2` line has been seen; both are proven by fixture and replay.
+- Paid calls for the day: 128.
+
+Proof: `test_wavetops.py` 58 cases (`a360b1419f330497aff82dabf06eb625`); `test_wavetops_script.py` 44 cases, 9 line cases and 28 title cases (`ce396bc3da0c30186ec05865309c5d8f`); `test_wavetops_model_script.py` 135 results (`df42f862fd88ff26b3ca49bc683e6620`); each on three runs, and all 18 offline suites exit 0. In-memory and scratch-copy mutations: the cap back at five fails 5 select cases; check (e) off fails 2 check cases; the strip off fails 19 of the 27 title cases of that step and 3 script cases; the candidate branch off fails 8 scenarios. The built strip equals the Step A proposal on all 610 record summaries in the 72 files. Title cases and the new script cases are pinned by script from a captured run read first; check-case reasons and the writer scenarios are typed from the rulings before the run. Outputs live in `../personal_assistant_scratch/2026-12-12/` and its `build/` and `build_strip/` folders.
+
+Honest limits:
+- 37 words is an estimate of 15 seconds of speech, unverified against a real clip. A length-only script is delivered over it (38 to 42 words in the 7 measured weeks), so a script can run past the clip until that is measured.
+- A booking code outside parentheses is still on the fact sheet, and the pattern fallback speaks it. The model is told to leave it out (rule 5); nothing checks that it did.
+- The check does not test order. A mid-week replay can speak a following-Monday item first.
+- One event held as two groups is spoken as two. One instance: backfill 09-29, the same event from two sources on one day, spoken as two things in one sentence under one clock. Reopen trigger: a live Sunday script.
+- `$50k` loses `$50` and keeps `k`; a comma straight after an amount goes with it ("$1,200, then" loses the comma); `re:` glued to a parenthesis pair becomes a whole token after the strip and swaps. All three pinned by fixture; 0 instances in the 72 files.
+- A hotel written as a timed calendar entry rather than a `Stay` title is an ordinary item, and its check-in clock is spoken (backfill 10-07 through 10-13).
+- The strip can leave two titles reading the same, and the model may then join them under prompt rule 6.
+- "50 dollars" and "USD 50" are not amounts to the strip and are spoken.
+- An unmarked calendar to-do is an ordinary calendar entry to `select()`, so it takes one of the three slots and can cut a real event. The `Task: ` marker is the remedy, and no real entry carries it yet. Observation, not a rule: in 21 of the 72 saved weeks (15 backfill, 6 live) the selection holds a title beginning "Verify", "Check for", "Pay", "Ask" or "Place" — 22 items, 5 distinct titles — and 2 of those weeks are among the 22 the cap cuts.
+
+Reopen triggers:
+- The first real clip: measures 15 seconds against 37 words, and reopens the budget and R8's over-budget delivery.
+- Scripts that keep running long: reopens what counts as a wave-top (Nick's reason for R8), not the fallback.
+- A live Sunday script speaking one event twice: reopens joining groups for the script.
+- A `WAVETOPS CAP CUT` line in a live week no longer reopens the cap by itself: at three the cut is expected (22 of 72 weeks). The 11/25 trigger is retired.
+- Nick reports that a week's script left out an item he wanted spoken: reopens the cap.

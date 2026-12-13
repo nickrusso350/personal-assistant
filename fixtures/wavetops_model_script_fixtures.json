@@ -1,5 +1,5 @@
 {
- "about": "Wave-tops model-script fixtures (ruled 2026-11-24). Self-authored: every name, code, place and address is invented (QXA and QXB are not airport codes in the snapshot); dates are synthetic, run date Sunday 2027-03-07. 'overrides' is the in-memory destination table the test swaps in and restores; no file is written. 'cases' are groupings in the persisted (_log_records) shape, run through wavetops.script() - the pattern writer, which reads the same fact sheet the model writer does - for the rental silence (R2) and its discriminator; their expectations are pinned from a captured run, never typed ahead of it. 'check_cases' feed fact-sheet rows and candidate script lines to wavetops.check_script; their expected reasons are written from the 2026-11-24 rulings before the run. Re-pinned 2026-11-25 (R1-R19): the rental silence is select()'s and applies before the cap (R11); check cases added for the multi-day and under-way event rows and for R13's shared-name sentence.",
+ "about": "Wave-tops model-script fixtures (ruled 2026-11-24). Self-authored: every name, code, place and address is invented (QXA and QXB are not airport codes in the snapshot); dates are synthetic, run date Sunday 2027-03-07. 'overrides' is the in-memory destination table the test swaps in and restores; no file is written. 'cases' are groupings in the persisted (_log_records) shape, run through wavetops.script() - the pattern writer, which reads the same fact sheet the model writer does - for the rental silence (R2) and its discriminator; their expectations are pinned from a captured run, never typed ahead of it. 'check_cases' feed fact-sheet rows and candidate script lines to wavetops.check_script; their expected reasons are written from the 2026-11-24 rulings before the run. Re-pinned 2026-11-25 (R1-R19): the rental silence is select()'s and applies before the cap (R11); check cases added for the multi-day and under-way event rows and for R13's shared-name sentence. Re-pinned 2026-12-12 (cap of three, ruled that day): the cases the cap changes were re-pinned, several with records removed so each still shows its own clause under a cap of three, and cases added; pinned from a captured run read before pinning (three byte-identical passes). Check cases added 2026-12-12 for check (e), the word budget: their expected reasons are written from that day's ruling before the run. long_titles_week is the grouping whose pattern script is over the budget, for the WAVETOPS SCRIPT OVER BUDGET line. stripped_titles_week added 2026-12-12 (R6): the grouping whose fact sheet shows the title strip.",
  "overrides": {
   "QXB": "Fixtureville"
  },
@@ -325,7 +325,7 @@
   },
   {
    "name": "rental_silent_holds_no_slot",
-   "clause": "R11 (replaces 11/24 option A): a flight, a silenced rental and four meetings - the silenced rental holds no slot, so all four meetings are spoken; RENTAL SILENCED 1, no CAP CUT",
+   "clause": "R11 (replaces 11/24 option A): a flight, a silenced rental and two meetings - the silenced rental holds no slot, so both meetings are spoken; RENTAL SILENCED 1, no CAP CUT (two meetings removed 2026-12-12 for the cap of three)",
    "run_date": "2027-03-07",
    "grouping": {
     "groups": [
@@ -364,26 +364,6 @@
        "r4"
       ],
       "primary": "r4",
-      "container": null,
-      "render_zone": null,
-      "end_render_zone": null,
-      "conflicts": []
-     },
-     {
-      "members": [
-       "r5"
-      ],
-      "primary": "r5",
-      "container": null,
-      "render_zone": null,
-      "end_render_zone": null,
-      "conflicts": []
-     },
-     {
-      "members": [
-       "r6"
-      ],
-      "primary": "r6",
       "container": null,
       "render_zone": null,
       "end_render_zone": null,
@@ -467,44 +447,6 @@
       "summary": "Sample lunch",
       "location": "1 Example Way, Fixtureville, EX 00000",
       "identifiers": []
-     },
-     {
-      "id": "r5",
-      "ref": [
-       "event",
-       "fx-r5",
-       "single"
-      ],
-      "kind": "event",
-      "source": "calendar",
-      "date": "2027-03-11",
-      "time": "09:00",
-      "zone": "America/New_York",
-      "end_time": "10:00",
-      "end_zone": "America/New_York",
-      "end_date": null,
-      "summary": "Example briefing",
-      "location": "1 Example Way, Fixtureville, EX 00000",
-      "identifiers": []
-     },
-     {
-      "id": "r6",
-      "ref": [
-       "event",
-       "fx-r6",
-       "single"
-      ],
-      "kind": "event",
-      "source": "calendar",
-      "date": "2027-03-12",
-      "time": "09:00",
-      "zone": "America/New_York",
-      "end_time": "10:00",
-      "end_zone": "America/New_York",
-      "end_date": null,
-      "summary": "Fixture wrap-up",
-      "location": "1 Example Way, Fixtureville, EX 00000",
-      "identifiers": []
      }
     ]
    },
@@ -513,13 +455,11 @@
      "Good Evening Nick.",
      "Monday at 5 PM, flight to Fixtureville.",
      "Tuesday at 9 AM, Fixture review.",
-     "Wednesday at 9 AM, Sample lunch.",
-     "Thursday at 9 AM, Example briefing.",
-     "Friday at 9 AM, Fixture wrap-up."
+     "Wednesday at 9 AM, Sample lunch."
     ],
     "log": [
      "WAVETOPS RENTAL SILENCED 1",
-     "WAVETOPS SELECT 5 of 6 groups"
+     "WAVETOPS SELECT 3 of 4 groups"
     ]
    }
   },
@@ -947,6 +887,226 @@
      "Monday at 9 AM, Fixture review.",
      "Monday at 5 PM, flight to Fixtureville.",
      "Wednesday at 2:30 PM Central, Sample lunch."
+    ],
+    "log": [
+     "WAVETOPS SELECT 3 of 3 groups"
+    ]
+   }
+  },
+  {
+   "name": "long_titles_week",
+   "clause": "R5 (2026-12-12): three meetings with twelve-word titles - the pattern script is over the 37-word budget; script() itself prints no OVER BUDGET line",
+   "run_date": "2027-03-07",
+   "grouping": {
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r3"
+      ],
+      "primary": "r3",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null,
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-r1",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-08",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture planning session with the sample committee for the example spring program",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-r2",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-10",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Sample budget review with the fixture board for the example autumn schedule",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     },
+     {
+      "id": "r3",
+      "ref": [
+       "event",
+       "fx-r3",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-12",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Example design workshop with the fixture team for the sample winter release",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     }
+    ]
+   },
+   "expected": {
+    "lines": [
+     "Good Evening Nick.",
+     "Monday at 9 AM, Fixture planning session with the sample committee for the example spring program.",
+     "Wednesday at 9 AM, Sample budget review with the fixture board for the example autumn schedule.",
+     "Friday at 9 AM, Example design workshop with the fixture team for the sample winter release."
+    ],
+    "log": [
+     "WAVETOPS SELECT 3 of 3 groups"
+    ]
+   }
+  },
+  {
+   "name": "stripped_titles_week",
+   "clause": "R6 (2026-12-12): the fact sheet the model sees carries the stripped titles - no parenthesis, no dollar sign, no digit from inside a pair.",
+   "run_date": "2027-03-07",
+   "grouping": {
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r3"
+      ],
+      "primary": "r3",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null,
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-r1",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-08",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture dues payment ($125.00)",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-r2",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-09",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture review (room 4, bring laptop)",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     },
+     {
+      "id": "r3",
+      "ref": [
+       "event",
+       "fx-r3",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-10",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Sample lunch - $45",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     }
+    ]
+   },
+   "expected": {
+    "lines": [
+     "Good Evening Nick.",
+     "Monday at 9 AM, Fixture dues payment.",
+     "Tuesday at 9 AM, Fixture review.",
+     "Wednesday at 9 AM, Sample lunch."
     ],
     "log": [
      "WAVETOPS SELECT 3 of 3 groups"
@@ -1917,6 +2077,169 @@
     "Your Fixture course continues through Friday."
    ],
    "expected": "check b weekday"
+  },
+  {
+   "name": "words_at_budget_passes",
+   "clause": "check e (2026-12-12): 34 words in the model's lines, 37 with the three-word greeting - at the budget passes; '2:30 PM' counts as two words, '9 AM' as two",
+   "rows": [
+    {
+     "kind": "meeting",
+     "weekday": "Monday",
+     "time": "9 AM",
+     "zone": null,
+     "destination": null,
+     "title": "Fixture review",
+     "through": null,
+     "open_ended": false
+    },
+    {
+     "kind": "flight",
+     "weekday": "Monday",
+     "time": "5 PM",
+     "zone": null,
+     "destination": "Fixtureville",
+     "title": null,
+     "through": null,
+     "open_ended": false
+    },
+    {
+     "kind": "meeting",
+     "weekday": "Wednesday",
+     "time": "2:30 PM",
+     "zone": "Central",
+     "destination": null,
+     "title": "Sample lunch",
+     "through": null,
+     "open_ended": false
+    }
+   ],
+   "lines": [
+    "On Monday you have Fixture review at 9 AM and a flight at 5 PM to Fixtureville.",
+    "On Wednesday you have Sample lunch at 2:30 PM Central, a long lunch with a sample menu."
+   ],
+   "expected": null
+  },
+  {
+   "name": "words_one_over_fails",
+   "clause": "check e: one word more - 35 in the lines, 38 with the greeting - fails, and the reason states the whole-script count against 37",
+   "rows": [
+    {
+     "kind": "meeting",
+     "weekday": "Monday",
+     "time": "9 AM",
+     "zone": null,
+     "destination": null,
+     "title": "Fixture review",
+     "through": null,
+     "open_ended": false
+    },
+    {
+     "kind": "flight",
+     "weekday": "Monday",
+     "time": "5 PM",
+     "zone": null,
+     "destination": "Fixtureville",
+     "title": null,
+     "through": null,
+     "open_ended": false
+    },
+    {
+     "kind": "meeting",
+     "weekday": "Wednesday",
+     "time": "2:30 PM",
+     "zone": "Central",
+     "destination": null,
+     "title": "Sample lunch",
+     "through": null,
+     "open_ended": false
+    }
+   ],
+   "lines": [
+    "On Monday you have Fixture review at 9 AM and a flight at 5 PM to Fixtureville.",
+    "On Wednesday you have Sample lunch at 2:30 PM Central, a long lunch with a long sample menu."
+   ],
+   "expected": "check e words 38 of 37"
+  },
+  {
+   "name": "words_one_long_line_fails",
+   "clause": "check e counts words, not lines: the same script joined into one line, 36 words, 39 with the greeting, fails",
+   "rows": [
+    {
+     "kind": "meeting",
+     "weekday": "Monday",
+     "time": "9 AM",
+     "zone": null,
+     "destination": null,
+     "title": "Fixture review",
+     "through": null,
+     "open_ended": false
+    },
+    {
+     "kind": "flight",
+     "weekday": "Monday",
+     "time": "5 PM",
+     "zone": null,
+     "destination": "Fixtureville",
+     "title": null,
+     "through": null,
+     "open_ended": false
+    },
+    {
+     "kind": "meeting",
+     "weekday": "Wednesday",
+     "time": "2:30 PM",
+     "zone": "Central",
+     "destination": null,
+     "title": "Sample lunch",
+     "through": null,
+     "open_ended": false
+    }
+   ],
+   "lines": [
+    "On Monday you have Fixture review at 9 AM and a flight at 5 PM to Fixtureville, and on Wednesday you have Sample lunch at 2:30 PM Central, a long lunch with a long sample menu."
+   ],
+   "expected": "check e words 39 of 37"
+  },
+  {
+   "name": "words_over_and_clock_missing",
+   "clause": "check e runs last: a script over the budget that also drops a clock fails on the fact check, check a clock",
+   "rows": [
+    {
+     "kind": "meeting",
+     "weekday": "Monday",
+     "time": "9 AM",
+     "zone": null,
+     "destination": null,
+     "title": "Fixture review",
+     "through": null,
+     "open_ended": false
+    },
+    {
+     "kind": "flight",
+     "weekday": "Monday",
+     "time": "5 PM",
+     "zone": null,
+     "destination": "Fixtureville",
+     "title": null,
+     "through": null,
+     "open_ended": false
+    },
+    {
+     "kind": "meeting",
+     "weekday": "Wednesday",
+     "time": "2:30 PM",
+     "zone": "Central",
+     "destination": null,
+     "title": "Sample lunch",
+     "through": null,
+     "open_ended": false
+    }
+   ],
+   "lines": [
+    "On Monday you have Fixture review at 9 AM and a flight to Fixtureville.",
+    "On Wednesday you have Sample lunch at 2:30 PM Central, a long lunch with a very long and very full sample menu."
+   ],
+   "expected": "check a clock"
   }
  ]
 }

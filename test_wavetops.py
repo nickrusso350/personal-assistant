@@ -15,7 +15,8 @@ exactly - a pin missing a key fails; a mismatch prints FAIL, and a case
 with no "expected" prints UNPINNED and also counts as a failure, so a case
 added without a pin cannot pass silently. Any failure exits non-zero.
 Expectations are pinned from a captured run read before pinning, never
-typed ahead of it (first 2026-11-07; re-pinned 2026-11-11 and 2026-11-25).
+typed ahead of it (first 2026-11-07; re-pinned 2026-11-11, 2026-11-25, and
+2026-12-12 for the cap of three).
 
 --stub runs the 10/20 stub check: every clause test is replaced so it admits
 everything as a flight (_is_travel -> True, _is_task -> False,
