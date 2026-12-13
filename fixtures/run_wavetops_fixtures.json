@@ -1,0 +1,148 @@
+{
+ "about": "run_wavetops.py and wavetops.handoff() fixtures (ruled 2026-12-13, R6-R8). Self-authored: every name and title is invented. Each grouping is written by the test into a temporary folder as grouping_<run_date>.json; nothing here is a real grouping file.",
+ "weeks": [
+  {
+   "name": "week",
+   "run_date": "2027-03-07",
+   "clause": "two timed calendar entries in the week; one title carries a non-ASCII letter",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-r1",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-08",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture café review",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-r2",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-10",
+      "time": "14:30",
+      "zone": "America/New_York",
+      "end_time": "15:30",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Sample lunch",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   }
+  },
+  {
+   "name": "clear",
+   "run_date": "2027-03-14",
+   "clause": "the only record is dated the run day, so the week is clear and no call is made",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-r1",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-14",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture review",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   }
+  },
+  {
+   "name": "fallback",
+   "run_date": "2027-03-21",
+   "clause": "a fallback morning: groups null plus cause",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-r1",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-22",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture review",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": null,
+    "cause": "network"
+   }
+  }
+ ],
+ "missing_run_date": "2027-03-28",
+ "not_json_run_date": "2027-04-04"
+}

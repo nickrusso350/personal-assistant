@@ -707,3 +707,60 @@ Reopen triggers:
 - A live Sunday script speaking one event twice: reopens joining groups for the script.
 - A `WAVETOPS CAP CUT` line in a live week no longer reopens the cap by itself: at three the cut is expected (22 of 72 weeks). The 11/25 trigger is retired.
 - Nick reports that a week's script left out an item he wanted spoken: reopens the cap.
+
+## Rulings 2026-12-13 (the week window; the script file; the Sunday job)
+
+Built in `wavetops.py`, a new runner `run_wavetops.py`, a new tracked plist, two test harnesses and three fixture files. Nothing on the 07:00 path: `deliver.py`'s closure (16 modules) and `watchdog.py`'s (3) hold none of the changed or new files, and `paths.py` and `digest.py` are untouched. `wavetops.py` now imports `paths` for `LOG_PATH`. The plist is tracked only, not installed; no kickstart has been run.
+
+Basis: a read-only pass the same day. The job is to run on Sunday evening, when the run day is spent, and under the old window ([run, run+6]) 39 of 175 selected items over 90 grouping files were dated the run day.
+
+Part A, the week window:
+- **R1.** The week is run date + 1 through run date + 7 (`_window`, the one place it is computed). Record dates in that range are in. Supersedes "primary date in [run_date, run_date + 6]" (11/07) and every later "run_date + 6".
+- **R2.** A multi-day calendar entry that starts on the run day and whose last day is run+1 or later is under way: spoken once, from its end record, as "continues through <day>". In code, `started` holds only events whose start record is dated after the run day, and a start record outside it is not a candidate in `_speaking_record`. A stay that checks in on the run day is silent — no item, no `STAY SILENCED` line — like any stay whose check-in is not in the week.
+- **R3.** An entry under way whose last day is the run day is out. Supersedes "its last day is the run date or later" (11/25).
+- **R4.** `fact_sheet`'s window end is run+7; a span ending on that day reads "through <day>".
+- **R5.** All-day duration counts the entry's days inside the new window, both ends shifted.
+- Ruled at STOP A: a start record dated before the run day counts as under way too (it cannot occur in a same-day file; it can in a replay). `cap_six_travel`, `allday_remaining_span` and `allday_days_inside_window_only` were re-pinned by moving their run date back one day, so each still shows its own clause with its original expectation; `window_edges` was re-pinned with a run+8 record added.
+
+Part B, the script file and the Sunday job:
+- **R6.** `handoff(lines, run_date, folder=None)` writes the script: folder `wavetops` beside the groupings folder (`SCRIPTS_DIR`, derived from `paths.LOG_PATH` inside `wavetops.py`); file `script_YYYY-MM-DD.txt` dated by the run date; one returned string per line, nothing else; UTF-8; written to a temporary name and renamed (`os.replace`); a same-day rerun replaces the file. A pattern-fallback or clear-week script is written like any other. This builds the 11/23 interface ("ruled, not built"); its "two to six lines" is now two to four.
+- **R7.** No file is written when `model_script()` returns `[]` (the morning's grouping failed) or when `grouping_<run date>.json` is missing. Each prints one line, `WAVETOPS NO SCRIPT <date> <reason>`, reasons `grouping failed` and `grouping file missing`. No fall-back to an earlier day's file.
+- **R8.** `run_wavetops.py` is the runner; `wavetops.py` has no `__main__`. Run date is today's local date, `--date YYYY-MM-DD` for hand runs. It reads that date's grouping file read-only, calls `model_script`, calls `handoff`, and prints `WAVETOPS RUN START <stamp> <run date>` and `WAVETOPS RUN END <stamp> <outcome>`, the outcome `written <path>` or `no script <reason>`, stamps in `RUN START`'s expression. Exit 0 for every ruled outcome, non-zero only on an exception.
+- **R9.** `com.nickrusso.dailydigest.wavetops.plist`, the same template shape as the other two: framework Python, `run_wavetops.py`, the repo as working directory, `RunAtLoad` false, `Weekday` 0, `Hour` 19, `Minute` 0, logs `wavetops.out` and `wavetops.err` beside `digest.out`. Tracked only. Installing it, and the kickstart-while-watching proof a new agent owes, are Nick's.
+- Ruled at STOP B (Nick, 2026-12-13): accepted as built — `handoff([])` leaves an existing script file for that date in place. The three reopen triggers below stand.
+
+Code's readings, not ruled:
+- `WINDOW_DAYS` stays 7; the start offset lives in `_window`.
+- An entry under way still sorts first in the script, keyed on the run date.
+- Each line in the script file ends in a newline, the last included.
+- The file carries no marker of which path wrote the script; the log lines do.
+- `handoff([])` prints the `grouping failed` line itself and leaves an existing file for that date in place; the runner prints the `grouping file missing` line.
+- `GROUPINGS_DIR` in `wavetops.py` repeats `digest.py`'s expression instead of importing `digest`, which would pull the 07:00 chain into the weekly job. `test_run_wavetops.py` reads `digest.py` as text and fails if the two expressions differ.
+- A grouping file that is not JSON raises: `RUN START` with no `RUN END`, traceback in `wavetops.err`, exit 1. A failed write raises the same way.
+- `--date` that is not a date is refused by the argument parser, exit 2.
+- A hand run with `--date` writes into the live `wavetops` folder and can make up to two paid calls.
+- `handoff` and `run` take folder arguments for the tests only; the command line offers none.
+
+Measured ($0, selection only), 90 grouping files (46 backfill, 44 live through 12-13), each file's own date as run date, old window against the built one:
+- All files: selection changes in 38; items selected 175 → 152; 43 leave (39 dated the run day, 2 under-way entries ending on it, 2 pushed out by the cap); 20 enter (10 dated run+7, 8 the cap used to cut, 2 run-day starts back as under-way entries); cap cuts 24 → 16 weeks and 33 → 21 items; empty selections 11 → 15; silenced 46 → 40.
+- The 14 Sunday files: selection changes in 7; items 27 → 24; 7 leave, 4 enter; cap cuts 4 → 2 weeks and 7 → 3 items; empty selections 2 → 2; silenced 6 → 4.
+- A prediction written before the run (`partA_prediction.txt`) held on every figure. R2 was the only rule that differed from the part-1 simulation: two live files (11-17, 12-05), neither a Sunday.
+- Day +7 visibility, 43 consecutive live mornings: timed calendar events dated run+7 number 3 in the file seven days out and 9 in the next morning's file; on the 6 Sunday pairs, 0 and 1.
+
+Proof: `test_wavetops.py` 66 cases (`876750c7cd6c0fcc09322a642a72c5bb`); `test_wavetops_script.py` 51 cases, 9 line cases and 28 title cases (`7a984fc7c47c2226907f6eab39dbc8b0`); `test_wavetops_model_script.py` 135 results, unchanged (`df42f862fd88ff26b3ca49bc683e6620`); `test_run_wavetops.py` 38 results (`cccfc812f5c01415522fc2c743f33baa`), its stamps, temporary folder and today's date masked; each on three runs, and all 19 offline suites exit 0. Window mutations in a temp tree: the window back at [run, run+6] fails 13 cases, R2 off 3, R2's candidate half 1, R3 off 2, R4 off 2, R5 off 1. The runner test writes only to a temporary folder and ends by comparing the live `wavetops` folder's listing before and after. `preview_digest.py` output is byte-identical to a same-day run from a clean `git archive` of `a45153d` (`28ccf4c203f0f42ad89475092f59f11a` on 2026-12-13; the value is date-dependent). New cases were pinned by script from a captured run read first; the runner test's expectations were typed from the rulings before the run. Outputs live in `../personal_assistant_scratch/2026-12-13/` and its `build_window/` and `build_handoff/` folders.
+
+Not run: Part B's mutation checks (each new behaviour switched off in a temp tree to see `test_run_wavetops.py` fail) — the command was blocked and was not retried. Part A's window mutations stand.
+
+Honest limits:
+- Timed calendar events on the following Sunday that start after about 07:00 are not yet visible: the 07:00 fetch asks for `now` through `now + 7 days` (`fetch_calendar.py`). All-day events and text or email appointments on that day are in the file. The fix is a longer fetch in `digest.py`, on the 07:00 path; not ruled.
+- The script is built from the 07:00 file, so a calendar addition made during Sunday is not in that evening's script.
+- The Sunday job is not watched by the watchdog. A missing script pages nobody; `wavetops.out` is read after the fact.
+- A spoken "Sunday" is the following Sunday. The script names weekdays, never dates.
+- The 11/23 "two to six lines" is now two to four.
+- Not yet seen: a run under launchd. Everything here is proven by fixture and by the $0 simulation; no script file has been written to the live folder, and no paid call was made in this build.
+- The framework Python already holds whatever grant lets the other two agents run from `~/Documents`; that this job needs nothing further is expected, not proven, until the first watched run.
+
+Reopen triggers:
+- A Sunday script missing a timed event on the following Sunday: reopens the fetch horizon on the 07:00 path.
+- A Sunday with no script file that nobody noticed: reopens watching the job (the watchdog, or a line on Monday's page).
+- A listener hearing "Sunday" as the run day: reopens naming the last day ("next Sunday") in the fact sheet.

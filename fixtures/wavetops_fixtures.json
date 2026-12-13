@@ -499,8 +499,8 @@
   },
   {
    "name": "cap_six_travel",
-   "clause": "cap (three since 2026-12-12): six flights -> the three earliest flights; three flights and two tier-1 calendar entries are cut (CAP CUT 5); the todo is out",
-   "run_date": "2027-03-01",
+   "clause": "cap (three since 2026-12-12): six flights -> the three earliest flights; three flights and two tier-1 calendar entries are cut (CAP CUT 5); the todo is out (2026-12-13: run date moved back one day, so every record keeps its place in the week now that the week is run+1 through run+7)",
+   "run_date": "2027-02-28",
    "grouping": {
     "records": [
      {
@@ -1403,8 +1403,8 @@
   },
   {
    "name": "allday_remaining_span",
-   "clause": "all-day ordering (R2, R15) under a cap of three: two entries under way (end records with no start record in the file) rank by days left to run, then the one-day entry; the 2-hour meeting ranks last and is the one cut (CAP CUT 1)",
-   "run_date": "2027-03-01",
+   "clause": "all-day ordering (R2, R15) under a cap of three: two entries under way (end records with no start record in the file) rank by days left to run, then the one-day entry; the 2-hour meeting ranks last and is the one cut (CAP CUT 1) (2026-12-13: run date moved back one day, so every record keeps its place in the week now that the week is run+1 through run+7)",
+   "run_date": "2027-02-28",
    "grouping": {
     "records": [
      {
@@ -1543,7 +1543,7 @@
   },
   {
    "name": "window_edges",
-   "clause": "date outside the window out (run-1 and run+7 out; run and run+6 in)",
+   "clause": "the week is run+1 through run+7 (ruled 2026-12-13, R1): run-1 and the run day out; run+6 and run+7 in; run+8 out",
    "run_date": "2027-03-01",
    "grouping": {
     "records": [
@@ -1622,6 +1622,25 @@
       "summary": "Fixture run+7",
       "location": "1 Fixture Way, Example City",
       "identifiers": []
+     },
+     {
+      "id": "r5",
+      "ref": [
+       "event",
+       "fx-r5",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-09",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture run+8",
+      "location": "",
+      "identifiers": []
      }
     ],
     "groups": [
@@ -1664,18 +1683,28 @@
       "render_zone": null,
       "end_render_zone": null,
       "conflicts": []
+     },
+     {
+      "members": [
+       "r5"
+      ],
+      "primary": "r5",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
      }
     ],
     "cause": null
    },
    "expected": {
     "selected": [
-     "entry r2",
-     "entry r3"
+     "entry r3",
+     "entry r4"
     ],
     "silenced": [],
     "log": [
-     "WAVETOPS SELECT 2 of 4 groups"
+     "WAVETOPS SELECT 2 of 5 groups"
     ]
    }
   },
@@ -4572,8 +4601,8 @@
   },
   {
    "name": "allday_days_inside_window_only",
-   "clause": "duration fix: only days inside the window count - an entry running four days past the window (two days inside) ties with a two-day entry and falls to calendar order",
-   "run_date": "2027-03-01",
+   "clause": "duration fix: only days inside the window count - an entry running four days past the window (two days inside) ties with a two-day entry and falls to calendar order (2026-12-13: run date moved back one day, so every record keeps its place in the week now that the week is run+1 through run+7)",
+   "run_date": "2027-02-28",
    "grouping": {
     "records": [
      {
@@ -4897,6 +4926,834 @@
     "log": [
      "WAVETOPS CAP CUT 1",
      "WAVETOPS SELECT 3 of 4 groups"
+    ]
+   }
+  },
+  {
+   "name": "run_day_items_out",
+   "clause": "R1: an entry, a flight and a text dated the run day are all out; the entry on run+1 is in",
+   "run_date": "2027-03-01",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-r1",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-01",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture run-day review",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "commitment",
+       "fx-r2:0"
+      ],
+      "kind": "appointment",
+      "source": "gmail",
+      "date": "2027-03-01",
+      "time": "08:15",
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": null,
+      "summary": "Flight ZX 418 itinerary from bookings@example.invalid",
+      "location": "",
+      "identifiers": [
+       "FLIGHT 418"
+      ]
+     },
+     {
+      "id": "r3",
+      "ref": [
+       "commitment",
+       "imsg:fx-r3:0"
+      ],
+      "kind": "appointment",
+      "source": "imessage",
+      "date": "2027-03-01",
+      "time": "19:00",
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": null,
+      "summary": "[text] Fixture dinner",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r4",
+      "ref": [
+       "event",
+       "fx-r4",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-02",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture next-day review",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r3"
+      ],
+      "primary": "r3",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r4"
+      ],
+      "primary": "r4",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "selected": [
+     "entry r4"
+    ],
+    "silenced": [],
+    "log": [
+     "WAVETOPS SELECT 1 of 4 groups"
+    ]
+   }
+  },
+  {
+   "name": "day_seven_items_in",
+   "clause": "R1: an entry and a flight dated run+7 are in; the entry on run+8 is out",
+   "run_date": "2027-03-01",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-r1",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-08",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture day-seven review",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "commitment",
+       "fx-r2:0"
+      ],
+      "kind": "appointment",
+      "source": "gmail",
+      "date": "2027-03-08",
+      "time": "08:15",
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": null,
+      "summary": "Flight ZX 418 itinerary from bookings@example.invalid",
+      "location": "",
+      "identifiers": [
+       "FLIGHT 418"
+      ]
+     },
+     {
+      "id": "r3",
+      "ref": [
+       "event",
+       "fx-r3",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-09",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture day-eight review",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r3"
+      ],
+      "primary": "r3",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "selected": [
+     "flight r2",
+     "entry r1"
+    ],
+    "silenced": [],
+    "log": [
+     "WAVETOPS SELECT 2 of 3 groups"
+    ]
+   }
+  },
+  {
+   "name": "span_ends_day_seven_counts",
+   "clause": "R5: run+7 counts as a day inside the window - a span ending on run+7 (three days) outranks a two-day span, and ties with a span running past the week that also has three days inside (file order decides)",
+   "run_date": "2027-03-01",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-short",
+       "start"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-02",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-03",
+      "summary": "Fixture short course",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-short",
+       "end"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-03",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-03",
+      "summary": "Fixture short course",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r3",
+      "ref": [
+       "event",
+       "fx-seven",
+       "start"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-06",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-08",
+      "summary": "Fixture course",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r4",
+      "ref": [
+       "event",
+       "fx-seven",
+       "end"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-08",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-08",
+      "summary": "Fixture course",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r5",
+      "ref": [
+       "event",
+       "fx-past",
+       "start"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-06",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-10",
+      "summary": "Fixture long course",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r6",
+      "ref": [
+       "event",
+       "fx-past",
+       "end"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-10",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-10",
+      "summary": "Fixture long course",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r3"
+      ],
+      "primary": "r3",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r4"
+      ],
+      "primary": "r4",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r5"
+      ],
+      "primary": "r5",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r6"
+      ],
+      "primary": "r6",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "selected": [
+     "entry r3",
+     "entry r5",
+     "entry r1"
+    ],
+    "silenced": [],
+    "log": [
+     "WAVETOPS SELECT 3 of 6 groups"
+    ]
+   }
+  },
+  {
+   "name": "under_way_ends_run_day_out",
+   "clause": "R3: an entry under way whose last day is the run day is out; one whose last day is run+1 is in",
+   "run_date": "2027-03-01",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-ending",
+       "end"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-01",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-01",
+      "summary": "Fixture ending class",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-class",
+       "end"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-02",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-02",
+      "summary": "Fixture class",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "selected": [
+     "entry r2"
+    ],
+    "silenced": [],
+    "log": [
+     "WAVETOPS SELECT 1 of 2 groups"
+    ]
+   }
+  },
+  {
+   "name": "starts_run_day_under_way",
+   "clause": "R2 fires: a multi-day entry whose start record is dated the run day is under way - one item, from its end record; the start record's own group yields nothing",
+   "run_date": "2027-03-01",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-class",
+       "start"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-01",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-03",
+      "summary": "Fixture class",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-class",
+       "end"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-03",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-03",
+      "summary": "Fixture class",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "selected": [
+     "entry r2"
+    ],
+    "silenced": [],
+    "log": [
+     "WAVETOPS SELECT 1 of 2 groups"
+    ]
+   }
+  },
+  {
+   "name": "starts_run_day_one_group",
+   "clause": "R2, start and end records in one group with the start record primary: still one item, from the end record",
+   "run_date": "2027-03-01",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-class",
+       "start"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-01",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-03",
+      "summary": "Fixture class",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-class",
+       "end"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-03",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-03",
+      "summary": "Fixture class",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1",
+       "r2"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "selected": [
+     "entry r2"
+    ],
+    "silenced": [],
+    "log": [
+     "WAVETOPS SELECT 1 of 1 groups"
+    ]
+   }
+  },
+  {
+   "name": "starts_day_one_not_under_way",
+   "clause": "R2 does not fire: a multi-day entry whose start record is dated run+1 is spoken at its start (R9); its end record is not an item",
+   "run_date": "2027-03-01",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-class",
+       "start"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-02",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-04",
+      "summary": "Fixture class",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-class",
+       "end"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-04",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-04",
+      "summary": "Fixture class",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "selected": [
+     "entry r1"
+    ],
+    "silenced": [],
+    "log": [
+     "WAVETOPS SELECT 1 of 2 groups"
+    ]
+   }
+  },
+  {
+   "name": "stay_checkin_run_day_silent",
+   "clause": "R2, stays: a stay that checks in on the run day is silent - no trip item, no entry from its check-out record, and no STAY SILENCED line",
+   "run_date": "2027-03-01",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-stay",
+       "start"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-01",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-03",
+      "summary": "Stay: Fixture Hotel",
+      "location": "1 Fixture Way, Fixtureville, EX 00001, United States",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-stay",
+       "end"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-03",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-03",
+      "summary": "Stay: Fixture Hotel",
+      "location": "1 Fixture Way, Fixtureville, EX 00001, United States",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "selected": [],
+    "silenced": [],
+    "log": [
+     "WAVETOPS SELECT 0 of 2 groups: no vital groups"
     ]
    }
   }

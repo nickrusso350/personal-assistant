@@ -3209,6 +3209,443 @@
      "WAVETOPS SELECT 3 of 3 groups"
     ]
    }
+  },
+  {
+   "name": "entry_span_ends_day_seven",
+   "clause": "R4: a multi-day entry ending on run+7 reads <Day> through <Day> - the last day is inside the week, not past it",
+   "run_date": "2027-03-07",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-course",
+       "start"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-12",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-14",
+      "summary": "Fixture course",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-course",
+       "end"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-14",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-14",
+      "summary": "Fixture course",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "lines": [
+     "Good Evening Nick.",
+     "Friday through Sunday, Fixture course."
+    ],
+    "log": [
+     "WAVETOPS SELECT 1 of 2 groups"
+    ]
+   }
+  },
+  {
+   "name": "trip_ends_day_seven",
+   "clause": "R4: a stay checking out on run+7 reads Traveling to <destination>, <Day> through <Day>.",
+   "run_date": "2027-03-07",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-stay",
+       "start"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-12",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-14",
+      "summary": "Stay: Fixture Inn",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "lines": [
+     "Good Evening Nick.",
+     "Traveling to Fixtureville, Friday through Sunday."
+    ],
+    "log": [
+     "WAVETOPS SELECT 1 of 1 groups"
+    ]
+   }
+  },
+  {
+   "name": "entry_starts_run_day_under_way",
+   "clause": "R2: a multi-day entry starting on the run day is spoken once, as under way - <title>, continues through <Day>.",
+   "run_date": "2027-03-07",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-class",
+       "start"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-07",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-09",
+      "summary": "Fixture class",
+      "location": "",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-class",
+       "end"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-09",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-09",
+      "summary": "Fixture class",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "lines": [
+     "Good Evening Nick.",
+     "Fixture class, continues through Tuesday."
+    ],
+    "log": [
+     "WAVETOPS SELECT 1 of 2 groups"
+    ]
+   }
+  },
+  {
+   "name": "day_seven_item_spoken",
+   "clause": "R1: an item on run+7 is spoken; its weekday is the run day's own name, a week on",
+   "run_date": "2027-03-07",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-r1",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-14",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture review",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "lines": [
+     "Good Evening Nick.",
+     "Sunday at 9 AM, Fixture review."
+    ],
+    "log": [
+     "WAVETOPS SELECT 1 of 1 groups"
+    ]
+   }
+  },
+  {
+   "name": "run_day_item_clear_week",
+   "clause": "R1: an item dated the run day is out - with nothing else, the week is clear",
+   "run_date": "2027-03-07",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-r1",
+       "single"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-07",
+      "time": "09:00",
+      "zone": "America/New_York",
+      "end_time": "10:00",
+      "end_zone": "America/New_York",
+      "end_date": null,
+      "summary": "Fixture review",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "lines": [
+     "Good Evening Nick.",
+     "The week ahead is clear."
+    ],
+    "log": [
+     "WAVETOPS SELECT 0 of 1 groups: no vital groups"
+    ]
+   }
+  },
+  {
+   "name": "under_way_ends_run_day_clear",
+   "clause": "R3: an entry under way whose last day is the run day is out - the week is clear",
+   "run_date": "2027-03-07",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-class",
+       "end"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-07",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-07",
+      "summary": "Fixture class",
+      "location": "",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "lines": [
+     "Good Evening Nick.",
+     "The week ahead is clear."
+    ],
+    "log": [
+     "WAVETOPS SELECT 0 of 1 groups: no vital groups"
+    ]
+   }
+  },
+  {
+   "name": "stay_checkin_run_day_clear",
+   "clause": "R2, stays: a stay that checks in on the run day is silent - the week is clear",
+   "run_date": "2027-03-07",
+   "grouping": {
+    "records": [
+     {
+      "id": "r1",
+      "ref": [
+       "event",
+       "fx-stay",
+       "start"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-07",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-09",
+      "summary": "Stay: Fixture Inn",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     },
+     {
+      "id": "r2",
+      "ref": [
+       "event",
+       "fx-stay",
+       "end"
+      ],
+      "kind": "event",
+      "source": "calendar",
+      "date": "2027-03-09",
+      "time": null,
+      "zone": null,
+      "end_time": null,
+      "end_zone": null,
+      "end_date": "2027-03-09",
+      "summary": "Stay: Fixture Inn",
+      "location": "1 Example Way, Fixtureville, EX 00000",
+      "identifiers": []
+     }
+    ],
+    "groups": [
+     {
+      "members": [
+       "r1"
+      ],
+      "primary": "r1",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     },
+     {
+      "members": [
+       "r2"
+      ],
+      "primary": "r2",
+      "container": null,
+      "render_zone": null,
+      "end_render_zone": null,
+      "conflicts": []
+     }
+    ],
+    "cause": null
+   },
+   "expected": {
+    "lines": [
+     "Good Evening Nick.",
+     "The week ahead is clear."
+    ],
+    "log": [
+     "WAVETOPS SELECT 0 of 2 groups: no vital groups"
+    ]
+   }
   }
  ],
  "line_cases": [

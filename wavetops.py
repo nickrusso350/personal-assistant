@@ -50,7 +50,7 @@ trip is "The week ahead is clear." - this supersedes the 10/30 "zero vital
 reads two data files beside this module (the swap file; the destination
 tables through destinations.py) and prints WAVETOPS DESTINATION DROPPED
 and WAVETOPS ZONE UNKNOWN lines; it writes nothing.
-handoff() is not built.
+handoff() was not built then; it writes the script file since 2026-12-13.
 
 Ruled 2026-11-24, superseding "code writes every sentence" and "one sentence
 per item" above: the model writes the weekly script from the fact sheet,
@@ -209,9 +209,50 @@ R8 replaces R7 and amends R4.
 Nick's reason: the script should sound like a person every week; if
 scripts keep running long, the remedy is to reassess what counts as a
 wave-top, not the machine voice.
+
+Ruled 2026-12-13 (the week window, R1-R5). This supersedes, above: "primary
+date in [run_date, run_date + 6]" (11/07), "from max(start, run_date)
+through min(end, run_date + 6)" (11/25), "its last day is the run date or
+later" for an entry under way (11/25), and every "run_date + 6" in the
+sections above. The job runs on Sunday evening, when the run day is spent.
+- R1: the week is run date + 1 through run date + 7 (_window). A record
+  dated in it is in; the run day itself is out.
+- R2: a multi-day calendar entry that starts on the run day is under way:
+  its start record no longer counts as a start, so the entry is spoken once
+  from its end record, "continues through <day>" (select, _speaking_record).
+  A stay that checks in on the run day is silent, like any stay whose
+  check-in is not in the week.
+- R3: an entry under way whose last day is the run day is out.
+- R4: fact_sheet's window end is run date + 7, so a span ending on that day
+  reads "through <day>".
+- R5: all-day duration counts the entry's days inside the new window.
+Honest limits: the 07:00 fetch asks for seven days from its own clock, so a
+timed calendar event on run date + 7 that starts after about 07:00 is not
+in the grouping file; and the run day's weekday name now means the same day
+a week on.
+
+Ruled 2026-12-13 (the script file and the Sunday job, R6-R9).
+- R6: handoff() writes the script to SCRIPTS_DIR, the folder "wavetops"
+  beside the groupings folder, both derived here from paths.LOG_PATH:
+  script_YYYY-MM-DD.txt, dated by the run date, one returned string per
+  line and nothing else, UTF-8, written under a temporary name and renamed,
+  so a same-day rerun replaces the file. A pattern-fallback or clear-week
+  script is written like any other. This settles the 11/23 interface,
+  "ruled, not built"; its "two to six lines" is two to four under the cap
+  of three.
+- R7: no file for an empty script (the morning's grouping failed) or a
+  missing grouping file; one WAVETOPS NO SCRIPT <date> <reason> line each.
+  No falling back to an earlier day's file.
+- R8: run_wavetops.py is the runner; this module has no __main__.
+- R9: com.nickrusso.dailydigest.wavetops.plist, Sunday 19:00.
+This module imports paths (LOG_PATH) and edits nothing the 07:00 run
+imports. GROUPINGS_DIR here is a second copy of digest.GROUPINGS_DIR's
+expression: importing digest for it would pull the whole 07:00 chain into
+the weekly job. test_run_wavetops.py holds the two copies together.
 """
 
 import json
+import os
 import re
 from datetime import date, datetime, time, timedelta
 from functools import cache
@@ -222,12 +263,13 @@ import anthropic
 import httpx
 
 from env_loader import load_env_file
+from paths import LOG_PATH
 from synthesize import MODEL, _is_journey, codes_only, route_chain, route_pair
 
 # Ruled 2026-12-12 (R1): three items, down from five (10/30). In the 72
 # grouping files a cap of three cuts 22 weeks and 31 items; five cut 2 and 2.
 CAP = 3
-WINDOW_DAYS = 7          # run_date through run_date + 6
+WINDOW_DAYS = 7          # run_date + 1 through run_date + 7 (2026-12-13)
 TASK_KINDS = ("todo", "attention")
 MINUTES_PER_DAY = 24 * 60
 
@@ -262,6 +304,13 @@ WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
             "Saturday", "Sunday")
 SWAPS_FILE = Path(__file__).resolve().parent / "wavetops_swaps.json"
 UNTITLED = "untitled event"
+
+# Ruled 2026-12-13 (R6). Where the weekly job reads and writes, both beside
+# digest.out and outside the repo. GROUPINGS_DIR repeats the expression in
+# digest.py (digest.GROUPINGS_DIR) rather than importing digest; SCRIPTS_DIR
+# is this module's own. The 07:00 run reads neither name from here.
+GROUPINGS_DIR = LOG_PATH.parent / "groupings"
+SCRIPTS_DIR = LOG_PATH.parent / "wavetops"
 
 
 def _weekday(day):
@@ -453,25 +502,36 @@ def _is_text(record):
     return record.get("source") == "imessage" and record.get("kind") == "appointment"
 
 
+def _window(run_date):
+    """(first, last) day of the week ahead (ruled 2026-12-13, R1): the day
+    after the run through WINDOW_DAYS days on, both included. Until then the
+    week began on the run day; the job runs on Sunday evening, when that day
+    is spent. The one place the window is computed."""
+    return (run_date + timedelta(days=1),
+            run_date + timedelta(days=WINDOW_DAYS))
+
+
 def _in_window(record, run_date):
-    """The record's date is in [run_date, run_date + 6]; a null date is out."""
+    """The record's date is in [run_date + 1, run_date + 7] (_window); a
+    null date is out."""
     if record.get("date") is None:
         return False
-    last = run_date + timedelta(days=WINDOW_DAYS - 1)
-    return run_date <= date.fromisoformat(record["date"]) <= last
+    first, last = _window(run_date)
+    return first <= date.fromisoformat(record["date"]) <= last
 
 
 def _entry_in_window(record, run_date):
     """Whether a calendar entry's speaking record puts it in the week.
 
     An "end" record here is an entry under way (_speaking_record admits no
-    other): it is in the week when its last day is the run date or later -
-    past the window included, where it is spoken as continuing past the
-    week (ruled 2026-11-25, part 4). Any other record: its own date in the
-    window."""
+    other): it is in the week when its last day is the window's first day
+    or later - past the window included, where it is spoken as continuing
+    past the week (ruled 2026-11-25, part 4). One whose last day is the run
+    day is out (ruled 2026-12-13, R3). Any other record: its own date in
+    the window."""
     if _span_role(record) == "end":
         return (record.get("date") is not None
-                and date.fromisoformat(record["date"]) >= run_date)
+                and date.fromisoformat(record["date"]) >= _window(run_date)[0])
     return _in_window(record, run_date)
 
 
@@ -479,18 +539,23 @@ def _speaking_record(group, by_id, started):
     """The calendar record a group speaks from, or None when it has none
     (ruled 2026-11-25, R10 and R16).
 
-    The candidates are the group's calendar members, less two kinds: a stay
-    (R6 - a hotel is never a calendar entry), and an "end" record whose
-    event has a "start" record in the file (R9 - the end of an entry that
-    is spoken at its start is never its own item). `started` is the set of
-    event ids that have a "start" record. An "end" record with no "start"
-    record stays a candidate: the entry is under way (R15). Of the
-    candidates, the primary when it is one, else the first in member order.
+    The candidates are the group's calendar members, less three kinds: a
+    stay (R6 - a hotel is never a calendar entry); an "end" record whose
+    event is in `started` (R9 - the end of an entry that is spoken at its
+    start is never its own item); and a "start" record whose event is not
+    in `started` (ruled 2026-12-13, R2 - below). `started` is the set of
+    event ids whose "start" record is dated after the run day, as select()
+    builds it. An "end" record whose event is not in it stays a candidate:
+    the entry is under way (R15) - its start record is absent, or dated the
+    run day, in which case the start record is not a candidate and the
+    entry is spoken once, from its end record. Of the candidates, the
+    primary when it is one, else the first in member order.
     """
     candidates = [
         m for m in (by_id[i] for i in group["members"])
         if _is_calendar(m) and not _is_stay(m)
-        and not (_span_role(m) == "end" and m["ref"][1] in started)]
+        and not (_span_role(m) == "end" and m["ref"][1] in started)
+        and not (_span_role(m) == "start" and m["ref"][1] not in started)]
     if not candidates:
         return None
     primary = by_id[group["primary"]]
@@ -529,19 +594,22 @@ def _duration_minutes(primary, run_date):
     entry's own days inside the window, as minutes. No end: 0.
 
     All-day (ruled 2026-11-25, replacing the 11/07 "end_date - run_date +
-    1"): from max(start, run_date) through min(end, run_date + 6), both
-    ends counted. The 11/07 expression measured from the run date, so of
-    two entries of the same length the later one ranked as the longer. The
-    start is the record's own date; an "end" record is an entry under way
-    (R15), whose start has passed, so its start is the run date. The end is
-    end_date, or the record's date when end_date is null. A record wholly
-    outside the window has no days in it: 0.
+    1"; the window's own ends ruled 2026-12-13, R5): from max(start, the
+    window's first day) through min(end, the window's last day), both ends
+    counted (_window). The 11/07 expression measured from the run date, so
+    of two entries of the same length the later one ranked as the longer.
+    The start is the record's own date; an "end" record is an entry under
+    way (R15), whose start has passed, so its start is the window's first
+    day. The end is end_date, or the record's date when end_date is null. A
+    record wholly outside the window has no days in it: 0.
     """
     if _is_all_day(primary):
+        window_first, window_last = _window(run_date)
         day = date.fromisoformat(primary["date"])
-        first = run_date if _span_role(primary) == "end" else max(day, run_date)
+        first = (window_first if _span_role(primary) == "end"
+                 else max(day, window_first))
         last = min(date.fromisoformat(primary.get("end_date") or primary["date"]),
-                   run_date + timedelta(days=WINDOW_DAYS - 1))
+                   window_last)
         return max((last - first).days + 1, 0) * MINUTES_PER_DAY
     if primary.get("time") is None or primary.get("end_time") is None:
         return 0
@@ -614,8 +682,10 @@ def select(grouping, run_date):
       4. calendar entry: the group has a record to speak from
          (_speaking_record). In when that record's date is in the window;
          a rental (_is_rental) is tier 2, anything else tier 1. An entry
-         under way (R15) is in when its last day is the run date or later
-         (_entry_in_window), past the window included.
+         under way (R15) is in when its last day is in the window or past
+         it (_entry_in_window). A multi-day entry that starts on the run
+         day is under way too (ruled 2026-12-13, R2): `started` below holds
+         only the events whose start record is dated after the run day.
       5. text: the primary is a text appointment, date in the window.
       6. anything else is out: an email appointment (R4).
     Then the silences, before the cap (R11): a rental whose spoken day has a
@@ -640,7 +710,9 @@ def select(grouping, run_date):
         return [], []
     records = grouping.get("records") or []
     by_id = {r["id"]: r for r in records}
-    started = {r["ref"][1] for r in records if _span_role(r) == "start"}
+    started = {r["ref"][1] for r in records if _span_role(r) == "start"
+               and r.get("date") is not None
+               and date.fromisoformat(r["date"]) > run_date}
 
     flights, first, second = [], [], []
     for index, group in enumerate(groups):
@@ -876,7 +948,8 @@ def fact_sheet(grouping, run_date):
                    differs from the first and falls inside the window, else
                    None
       open_ended   True when the last date of a trip, a multi-day entry or
-                   an entry under way falls past run_date + 6
+                   an entry under way falls past run_date + 7 (_window;
+                   ruled 2026-12-13, R4)
       under_way    True for a multi-day entry already under way (R15)
 
     A trip row (R7) is a stay: the city from its check-in record's location
@@ -903,7 +976,7 @@ def fact_sheet(grouping, run_date):
     from destinations import city_from_location, spoken_destination
     by_id = {r["id"]: r for r in grouping.get("records") or []}
     position = {id(g): i for i, g in enumerate(groups)}
-    window_end = run_date + timedelta(days=WINDOW_DAYS - 1)
+    window_end = _window(run_date)[1]
 
     def span(row, first, last):
         row["open_ended"] = last > window_end
@@ -1434,6 +1507,35 @@ def model_script(grouping, run_date):
     return lines
 
 
-def handoff(script_text):
-    """Hand the script to the video step (not built)."""
-    raise NotImplementedError
+def handoff(lines, run_date, folder=None):
+    """Write the script file for the video step (ruled 2026-12-13, R6-R7).
+    Returns the file's path, or None when nothing was written.
+
+    lines is what model_script() returned. The file is
+    <folder>/script_<run_date>.txt - folder defaults to SCRIPTS_DIR and is
+    created when absent - holding one returned string per line, each ended
+    by a newline, and nothing else: no header, no date, no marker of which
+    path wrote the script (the log lines say that). UTF-8. The text is
+    written under a temporary name in the same folder and renamed over the
+    final one (os.replace), so a reader never sees a half-written script and
+    a same-day rerun replaces the file. A pattern-fallback or clear-week
+    script is written like any other.
+
+    An empty list - the morning's grouping failed - writes nothing, removes
+    nothing, and prints WAVETOPS NO SCRIPT <run_date> grouping failed (R7).
+    A script file already there for that date is left as it is.
+
+    A failed write raises; the runner lets it end the run non-zero. The
+    folder argument exists for the tests, which write to a temporary folder
+    and never to the live one.
+    """
+    if not lines:
+        print(f"WAVETOPS NO SCRIPT {run_date.isoformat()} grouping failed")
+        return None
+    folder = SCRIPTS_DIR if folder is None else Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"script_{run_date.isoformat()}.txt"
+    temp = folder / f".script_{run_date.isoformat()}.txt.tmp"
+    temp.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
+    os.replace(temp, path)
+    return path
