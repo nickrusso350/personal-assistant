@@ -30,6 +30,8 @@ The write path was mothballed the same week, and the product statement was rewri
 
 The assistant reads Gmail and Calendar and writes to neither — the OAuth grants are read-only scopes, so the boundary is enforced by the token, not just by discipline. The single write surface is a dedicated Apple Reminders list — and *dedicated* is load-bearing. Writing an extracted commitment there is rendering an existing obligation to a second surface, not creating one; and a contained namespace's worst failure is a junk list you delete, unlike schedule data the assistant doesn't own.
 
+Since 2026-12-15 there is a second write surface, for the weekly video only: one iCloud Drive folder, `Wavetops`, where each Sunday's clip is saved. The same reasoning holds — a dedicated folder whose worst failure is a file you delete — and it is that folder only. See [The weekly video](#the-weekly-video).
+
 ### Identity is exact, and fuzzy matching is banned
 
 A commitment's identity is `(gmail message id, array position)`. Resolution happens only when `completed = true` appears on the exact stored reminder id — titles are display-only, deletion means nothing, and no similarity judgment ever resolves, deletes, or merges a record. The reasoning: over-matching silently deletes real commitments; under-matching makes noise. Noise is survivable; silent data loss is not. The ban was stress-tested when a title collision put a completion on the wrong item — id-based resolution absorbed it.
@@ -117,7 +119,8 @@ The production run has no compact render. A digest too long for one Pushover mes
 | | `watchdog.py` | the second LaunchAgent: at 07:30 reads `digest.out` for today's `RUN START` → `PRE-SEND` → `Sent via Pushover` and pages on absence; weekly heartbeat on Sundays. No Google, no Reminders, no state |
 | | `env_loader.py` | credential self-provisioning (launchd inherits almost no environment) |
 | **Weekly script** | `wavetops.py` | the weekly reader of the persisted grouping, not on the 07:00 path: `select()` ranks the week's items in two tiers and keeps three (ranking ruled 2026-11-25, the cap of three 2026-12-12) — tier 1 is flights, every calendar entry that is not a hotel stay, and text appointments; tier 2 is car rentals and hotel stays, each silent when a flight falls on its day; email appointments and to-dos are out, and location decides nothing — `fact_sheet()` turns the chosen items into one row of facts each (a stay becomes one trip row, a multi-day entry one row with its span; a title loses its parenthesis pairs and dollar amounts on the way), `model_script()` has the model write the script from that sheet and checks every day, clock, zone word, destination and number against it and then counts its words against a 37-word budget (`check_script`), and `script()` is the fixed-pattern writer it falls back to when neither attempt gets the facts right. A script whose only fault is its length is delivered as the model wrote it. The week is the day after the run through seven days on (2026-12-13). `handoff()` writes the finished script, one line per returned string, to `script_YYYY-MM-DD.txt` in a `wavetops` folder beside the logs |
-| | `run_wavetops.py` | the weekly run (2026-12-13), the program of the third LaunchAgent: reads that day's `grouping_YYYY-MM-DD.json`, calls `wavetops.model_script` and `wavetops.handoff`, and prints `WAVETOPS RUN START` and `WAVETOPS RUN END` with the outcome. A missing grouping file or a failed morning writes no script and still exits 0; it never falls back to an earlier day's file. `--date` is for hand runs. Fetches nothing |
+| | `run_wavetops.py` | the weekly run (2026-12-13), the program of the third LaunchAgent: reads that day's `grouping_YYYY-MM-DD.json`, calls `wavetops.model_script` and `wavetops.handoff`, then `wavetops_video.make_video` (2026-12-15) once the script file is in place, and prints `WAVETOPS RUN START` and `WAVETOPS RUN END` with the outcome. A missing grouping file or a failed morning writes no script, makes no video, sends no message and still exits 0; it never falls back to an earlier day's file. `--date` is for hand runs; `--script-only` writes the script and stops, with no video and no message. Fetches no mail and no calendar |
+| | `wavetops_video.py` | the weekly video (2026-12-15), not on the 07:00 path: one paid xAI request for a clip of the avatar speaking the script — sent once, never retried — the wait, the download, the save into the iCloud `Wavetops` folder, and one Pushover message with a link that plays it. Every failure after the script exists sends a message saying the video was not made, with the script. A rerun pays again only when the earlier attempt is known to have produced nothing. See [The weekly video](#the-weekly-video) |
 | | `com.nickrusso.dailydigest.wavetops.plist` | the third LaunchAgent's template: `run_wavetops.py` on Sundays at 19:00, logs to `wavetops.out` / `wavetops.err`. Tracked; installed by the same substitution as the other two |
 | | `destinations.py` | spoken destinations for the weekly script: an airport code to the city to say (`destinations_overrides.json`, then the fixed `destinations_airports.csv` snapshot) and the city at the tail of a location string. Exact lookups, no network, no model call; separate from `airports.py` by ruling |
 | **Test / fixture** | `preview_digest.py` | the primary test harness: renders the fixture corpus and replays a recorded synthesis grouping for $0. `--live` is its only networked path — one synthesis call that re-records the grouping |
@@ -136,7 +139,9 @@ The production run has no compact render. A digest too long for one Pushover mes
 | | `test_wavetops.py` | `wavetops.select` on pinned fixtures (`fixtures/wavetops_fixtures.json`, 66 invented cases): the 2026-11-25 ranking under the 2026-12-12 cap of three — tiers, stays by title, the calendar member that speaks, multi-day entries and entries under way, the `Task: ` prefix and its near misses, silences before the cap — over the 11/07 ordering and cap cases and the 2026-12-13 week window (run date + 1 through run date + 7: the run day out, day seven in, a run-day start spoken as under way); every rule has a case that fires and one that does not |
 | | `test_wavetops_script.py` | `wavetops.script` on pinned fixtures (2026-11-23): every sentence pattern, the page-mirrored clock and zone word, the destination rule, title cleaning and swaps, the title strip (parenthesis pairs and dollar amounts, with the titles it must leave alone), calendar order, the trip item and its cut by the cap, multi-day and under-way entries, the unspoken `[text] ` tag, clear week, fallback. Invented airport codes resolve through an in-memory table the test restores; offline, writes nothing |
 | | `fixtures/wavetops_script_fixtures.json` | the script cases: 51 invented groupings with pinned lines and log lines, 9 single-row cases for sentences the groupings do not reach, and 28 single-title cases for the strip |
-| | `test_run_wavetops.py` | the script file and the weekly run (2026-12-13), offline over the same stub client, writing only to a temporary folder: the file equals the returned lines, a rerun replaces it, a fallback morning and a missing grouping file write nothing and say why, exit values, the `--date` option, the folder constants, and the tracked plist's fields |
+| | `test_run_wavetops.py` | the script file and the weekly run (2026-12-13), offline over the same stub client, writing only to a temporary folder: the file equals the returned lines, a rerun replaces it, a fallback morning and a missing grouping file write nothing and say why, exit values, the `--date` option, the folder constants, and the tracked plist's fields. The video step is a recording stand-in throughout: called once after the script file is in place and before `RUN END`, never without a script, never under `--script-only` |
+| | `test_wavetops_video.py` | the weekly video (2026-12-15), offline: `requests.post`, `requests.get`, the clock and `time.sleep` are scripted stubs answering four addresses only (the send, the status read, the clip link, Pushover), and a request to any other fails the run. Each scenario pins the calls made, the waits, the files left behind, the message and every log line: the send made exactly once after a timeout and after a 5xx, each failure path, and the four rerun cases |
+| | `fixtures/wavetops_video_fixtures.json` | its invented scripts and response bodies. Only the `done` body is a captured shape; every other, the `failed` body included, is marked unverified in the file |
 | | `fixtures/run_wavetops_fixtures.json` | its three invented groupings: a week with two entries, a clear week, a fallback morning |
 | | `wavetops_swaps.json` | data, not a test: the spoken-title swaps `wavetops.script` applies (`w/` → "with", `re:` → "regarding"), exact whole tokens only |
 | | `test_wavetops_model_script.py` | the model-written script and the rental silence (2026-11-24, amended 2026-11-25 and 2026-12-12), offline over a recording stub client: the rental discriminator and same-day rule through `script()`; `check_script` on good and bad scripts, every instruction phrase and relative day word; the fact sheet as the model sees it, with no pipeline key in the prompt; prompt rules 5, 6, 7, 10 and 11 held to their ruled text; the word budget at, over and behind a fact failure; the stripped fact sheet; first-try pass, retry with the note for each failure class, a length-only script delivered over the budget (the shorter of two, a tie, either order beside a fact failure), fallback to the pattern script when no attempt got the facts right, a clear week making no call; constructor and call arguments asserted |
@@ -230,6 +235,72 @@ ssh <host> "grep -E '^(RUN START|PRE-SEND)' ~/Library/Logs/personal_assistant/di
 ```
 
 **Failure behavior is scoped.** Fetch and state stop loud: a failed fetch raises and kills the run before anything is saved, and a state file that won't parse is a hard stop, never a reset. Everything after the fetch degrades with a trace: a message whose extraction fails is skipped, listed in the run summary, and retried next run; synthesis falls back to an ungrouped page with a note (S6); a reminder create that fails is logged to `digest.err` and retried next run. API calls carry explicit timeouts (2026-11-21): an extraction call is cut at 30 s of silence, with the SDK's two retries left on; synthesis has no SDK retries — three attempts at 90 s each, then the fallback page. The read timeout is a wait between bytes, not a total, so a reply that trickles is not capped. Each extraction call logs one `EXTRACT CALL` line to `digest.out` with its position, duration, and outcome, and no message content. The dominant failure class on record: the network is unavailable at run time and the run dies at OAuth token refresh — seven documented instances, the first four from captive-portal wifi leases expiring overnight in a hotel. Diagnosed from the logs alone, state verified untouched by mtime, no code change required. The failure class has never occurred on a home network.
+
+## The weekly video
+
+On Sunday at 19:00 the third LaunchAgent writes the week's spoken script (two to four lines, built from that morning's grouping) and then turns it into a short clip: an avatar, generated by xAI's video model from one still picture, speaking the script to camera. The clip is saved to an iCloud Drive folder and one Pushover message arrives carrying the script's words and a link; tapping the link runs a Shortcut on the phone that plays the newest clip. The message states what the week holds and carries no instruction — the product statement applies to the video as it does to the page.
+
+**What one run does** (`run_wavetops.py`, then `wavetops_video.py`):
+
+1. Writes `script_YYYY-MM-DD.txt`. No script — the morning's grouping failed or is missing — means no video and no message, only a log line.
+2. Lists the clip folder. That date's clip already there: nothing more happens. One paid clip per date; a paid clip is never overwritten.
+3. Sends one request to xAI: the picture as the opening frame, a fixed prompt with the script inside it, a length computed from the word count (`min(15, ceil(words / 2.5 + 1))` seconds), 720p. **The request is sent once and never retried.** A send that times out may still have been accepted and billed; this is the project's "timeouts on writes raise, never retry" rule applied where it costs money.
+4. Writes the request id to disk, then polls the status every 10 seconds for up to 15 minutes. Polling is a read and survives network hiccups.
+5. Downloads the clip (three attempts) beside the logs, then renames it into the iCloud folder, so the phone never sees a half-written file.
+6. Sends the message.
+
+**When it fails.** Any failure after the script exists — the send refused, the generation failed, no link in the answer, the wait limit, the download, the save — produces one message: *This week's video was not made.*, then the script, with no link. The week's content still arrives; only the clip is missing. The cause goes to `wavetops.out` as the service's own words. Nothing tries to classify a failure that has never been seen.
+
+**Reruns never pay twice by accident.** A rerun may send a new paid request only when the earlier attempt is *known* to have produced nothing:
+
+| What the earlier run left | What a rerun does |
+|---|---|
+| the clip in the iCloud folder | nothing: no clip, no message |
+| the downloaded clip beside the logs (the move failed) | moves it and sends the message; no request to xAI |
+| a request id (the wait ran out) | resumes waiting on it; sends nothing new |
+| a `closed_<date>.txt` marker (the send may have been accepted: a timeout, a dropped connection, a 5xx) | nothing at all, until the marker is deleted by hand |
+| a retired request id (the generation failed, or finished with no link) | the date is open: sends a new request |
+| nothing (the send never connected, or was refused with a 4xx) | the date is open: sends a new request |
+
+**What a new machine needs**, beyond the Setup section:
+
+- `XAI_API_KEY` in `~/.personal_assistant.env`, beside the Pushover keys the digest already uses. The name is all the code knows; no balance is read and no management key exists.
+- The avatar's picture, outside the repo and never committed, at the path `AVATAR_IMAGE` names in `wavetops_video.py`.
+- An iCloud Drive folder named `Wavetops` (`CLIPS_DIR`). The job does not create it: a folder it cannot list is a failure before anything is paid for.
+- A Shortcut named `Wavetop`, built by hand on the phone, that plays the most recently modified file in that folder. The message's link is `shortcuts://run-shortcut?name=Wavetop`.
+- The third LaunchAgent installed from its tracked template like the other two, and one watched `launchctl kickstart` of it: that run, under launchd's own permissions, is the only proof the scheduled job can write into the iCloud folder.
+
+**What it costs.** Measured by hand on 2026-12-14 and 12-15: a 15-second clip at 720p cost $2.11 and a 9-second clip $1.27. A script at the 37-word budget asks for the 15-second ceiling, so a week costs at most about $2.11 and a 20-word week about $1.27 — on the order of $5 to $10 a month. The account tops itself up below $5, by $5, to a $15 monthly maximum.
+
+**Reading the log.** A good week in `wavetops.out`, between `WAVETOPS RUN START` and `WAVETOPS RUN END`:
+
+```
+WAVETOPS VIDEO SEND grok-imagine-video-1.5 20 words 9s 720p
+WAVETOPS VIDEO REQUEST <id>
+WAVETOPS VIDEO STATUS pending
+WAVETOPS VIDEO STATUS done
+WAVETOPS VIDEO CLIP 9s $1.2700 moderation true
+WAVETOPS VIDEO SAVED <path> <bytes> bytes
+WAVETOPS VIDEO DELIVERED
+```
+
+A failed week ends `WAVETOPS VIDEO FAILED <stage> <cause>` and `WAVETOPS VIDEO NOT MADE delivered`. No line carries a key, the script, or the clip's link.
+
+**Reading a week's script without making a video:** `run_wavetops.py --date YYYY-MM-DD --script-only`. It still makes up to two model calls for the script and replaces that date's script file.
+
+**Honest limitations of the video:**
+
+- **The message can arrive before the clip.** The message is sent as soon as the file is in the iCloud folder on the mini; iCloud then has to carry it to the phone. Tapped too early, the link plays last week's clip. Not yet measured.
+- **A script over 35 words can be cut off.** The clip's ceiling is 15 seconds, which the length rule reaches at 35 words. The budget is 37, and a script that is only too long is delivered anyway (38 to 42 words in the measured weeks). `WAVETOPS VIDEO OVER <words> words` marks those weeks. The remedy, when it happens, is fewer words, not a faster voice.
+- **No failed or moderated response has ever been captured.** The only response body on record is a successful one. The fixtures for a failed generation are invented shapes, marked so in the fixture file; the code reads only the status and the link and logs the rest untouched.
+- **Whether a failed generation is billed is unknown.** A rerun after one sends a new paid request.
+- **Writing into the iCloud folder from the scheduled job is unproven until the first watched run.** A probe under launchd showed the scheduled interpreter can list and read the folder; writing is the kickstart's to prove. A terminal run proves nothing about it either way.
+- **The Sunday job is not watched.** The watchdog reads the morning's log only. A Sunday where the job never starts is silent.
+- **A Sunday with no script produces no message.** When the morning's grouping failed or is missing there is no script, so no video and nothing sent; the watchdog has already reported the failed morning.
+- **A message that cannot be sent is not retried later.** If Pushover refuses the message after the clip is saved, the run ends non-zero; a rerun finds the clip and does nothing, so that week's message never arrives.
+- **A closed date stays closed.** After an ambiguous send, nothing is tried again that day until the marker file is deleted by hand, and the blocked rerun says so only in the log.
+- **Timed events on the following Sunday after about 7 AM are not visible to the script** (2026-12-13): the morning fetch stops seven days from its own clock.
+- **The avatar's voice is described, not selected.** No named voice is used; her voice comes from the prompt's description and can differ from week to week.
 
 ## Verification approach
 
@@ -353,7 +424,7 @@ Found on real mornings, documented plainly.
 
 **The script is twelve hours behind the calendar.** It reads the grouping the 07:00 run wrote that morning and fetches nothing itself, so an entry added to the calendar during Sunday is not in that evening's script.
 
-**Nothing watches the Sunday job.** The watchdog reads `digest.out` only. A Sunday with no script file — the mini off, the job not spawned, a crash — pages nobody. `wavetops.out` separates the cases afterwards: `WAVETOPS RUN START` with no `WAVETOPS RUN END` is a crash, `RUN END … no script <reason>` is a ruled outcome, and no `RUN START` is a job that never ran.
+**Nothing watches the Sunday job.** The watchdog reads `digest.out` only. A Sunday with no script file — the mini off, the job not spawned, a crash — pages nobody, and since 2026-12-15 it also means no video and no message. `wavetops.out` separates the cases afterwards: `WAVETOPS RUN START` with no `WAVETOPS RUN END` is a crash, `RUN END … no script <reason>` is a ruled outcome, and no `RUN START` is a job that never ran.
 
 **The script file is two to four lines.** The greeting, then at most three lines — fewer when the model joins same-day items. The 2026-11-23 interface said "two to six lines", written under a cap of five. The file says nothing about which path wrote it; the log lines do.
 

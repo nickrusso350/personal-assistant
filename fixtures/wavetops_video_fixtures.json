@@ -1,0 +1,59 @@
+{
+  "_about": "Self-authored fixtures for test_wavetops_video.py (ruled 2026-12-15). Invented data throughout; no real script, key, link or clip. Every link is on the reserved .invalid domain.",
+  "run_date": "2026-12-20",
+  "request_id": "fixture-request-0001",
+  "clip_url": "https://clips.fixture.invalid/fixture-clip.mp4",
+  "scripts": {
+    "three_lines": [
+      "Good Evening Nick.",
+      "On Monday you have Fixture review at 9 AM.",
+      "On Wednesday you have Sample lunch at 2:30 PM."
+    ],
+    "clear_week": [
+      "Good Evening Nick.",
+      "The week ahead is clear."
+    ],
+    "over_35_words": [
+      "Good Evening Nick.",
+      "On Monday you have Fixture review at 9 AM, and on Tuesday you have Sample lunch at 2:30 PM, and on Wednesday you have Invented dinner at 6 PM with the fixture team downtown tonight."
+    ]
+  },
+  "bodies": {
+    "send_ok": {
+      "_shape": "request_id only is read. Shape as stated in the 2026-12-15 brief (the answer carries request_id); no send answer was captured to a file.",
+      "body": {"request_id": "fixture-request-0001"}
+    },
+    "send_no_id": {
+      "_shape": "UNVERIFIED SHAPE: invented. No such answer has been captured.",
+      "body": {"note": "fixture answer with no request id"}
+    },
+    "send_refused": {
+      "_shape": "UNVERIFIED SHAPE: invented. No refusal has been captured; the code logs the body and reads nothing in it.",
+      "body": {"error": "fixture refusal text"}
+    },
+    "done": {
+      "_shape": "CAPTURED SHAPE: the done body from Nick's Terminal on 2026-12-15 with the link masked; here the link is an invented one.",
+      "body": {"status": "done", "video": {"url": "https://clips.fixture.invalid/fixture-clip.mp4", "duration": 9, "respect_moderation": true}, "model": "grok-imagine-video-1.5", "usage": {"cost_in_usd_ticks": 12700000000}, "progress": 100}
+    },
+    "done_no_url": {
+      "_shape": "UNVERIFIED SHAPE: the captured done body with video.url removed. No done-without-a-link answer has been captured.",
+      "body": {"status": "done", "video": {"duration": 9, "respect_moderation": false}, "model": "grok-imagine-video-1.5", "usage": {"cost_in_usd_ticks": 12700000000}, "progress": 100}
+    },
+    "pending": {
+      "_shape": "PARTLY VERIFIED: the status value pending was seen by hand on 12/14 and 12/15; no pending body was captured to a file. Only status is read.",
+      "body": {"status": "pending", "progress": 40}
+    },
+    "queued": {
+      "_shape": "UNVERIFIED SHAPE: an invented status value, to prove any status but done and failed keeps waiting.",
+      "body": {"status": "queued"}
+    },
+    "failed_with_cost": {
+      "_shape": "UNVERIFIED SHAPE: no failed body has ever been captured, and whether one carries usage is not known. The usage block is the captured done body's, with an invented figure.",
+      "body": {"status": "failed", "error": "fixture failure text", "usage": {"cost_in_usd_ticks": 5000000000}}
+    },
+    "failed": {
+      "_shape": "UNVERIFIED SHAPE: no failed body has ever been captured. Only status is read; the body is logged as returned.",
+      "body": {"status": "failed", "error": "fixture failure text"}
+    }
+  }
+}

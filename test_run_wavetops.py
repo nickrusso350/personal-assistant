@@ -12,6 +12,11 @@ temporary folder beside it. The live groupings and wavetops folders under
 the log directory are never opened; the last check compares the live
 wavetops folder's listing before and after the run.
 
+The video step (ruled 2026-12-15) is replaced for the whole run:
+run_wavetops.wavetops_video.make_video is a recording stand-in, restored in
+the same finally, so no run here reaches xAI, Pushover or the iCloud folder.
+wavetops_video.py's own behaviour is test_wavetops_video.py's.
+
 Covered, with the expected values typed here from the rulings before the run:
 - R6: the file is script_<run date>.txt, one returned string per line and
   nothing else, UTF-8; a same-day rerun replaces it and leaves no temporary
@@ -31,6 +36,15 @@ Covered, with the expected values typed here from the rulings before the run:
 - R9: the tracked plist - label, program, arguments, working directory,
   Sunday 19:00, RunAtLoad false, the two log files - and the same key set
   as the two plists already tracked.
+
+- The video step: called once, after the script file is in place and
+  before RUN END, with the script's lines, the run date and the scripts
+  folder; for a clear-week and a pattern-fallback script like any other;
+  never when no script was written; never under --script-only, which prints
+  WAVETOPS VIDEO SKIPPED script only; a video not made (None) is exit 0 with
+  RUN END unchanged; a step that raises ends the run with a RUN START and
+  no RUN END, the script file already written; an explicit video argument
+  is used in place of the default.
 
 Stamps, the temporary folder and today's date are masked in the result
 lines, so the closing md5 is the same on every run. Any failure exits
@@ -120,6 +134,28 @@ class Recorder:
         self.creates, self.replies = [], list(replies)
 
 
+class VideoStep:
+    """Stands in for wavetops_video.make_video: records each call, with the
+    script file's text as it was at that moment, then returns `result` or
+    raises it. Silent unless `say` is set."""
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self, result="made", say=False):
+        self.calls, self.result, self.say = [], result, say
+
+    def __call__(self, lines, run_date, work_dir=None):
+        path = Path(work_dir) / f"script_{run_date.isoformat()}.txt"
+        seen = path.read_text(encoding="utf-8") if path.is_file() else None
+        self.calls.append((list(lines), run_date.isoformat(), str(work_dir), seen))
+        if self.say:
+            print("FIXTURE VIDEO STEP")
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
 def timeout_error():
     return anthropic.APITimeoutError(
         request=httpx.Request("POST", "http://127.0.0.1/v1/messages"))
@@ -150,9 +186,12 @@ def main():
     today = datetime.date.today().isoformat()
     live_before = listing(wavetops.SCRIPTS_DIR)
     stub = Recorder()
-    saved = (anthropic.Anthropic, wavetops.load_env_file)
+    video = VideoStep()
+    saved = (anthropic.Anthropic, wavetops.load_env_file,
+             run_wavetops.wavetops_video.make_video)
     anthropic.Anthropic = stub
     wavetops.load_env_file = lambda: None
+    run_wavetops.wavetops_video.make_video = video
     try:
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp).resolve()
@@ -172,7 +211,7 @@ def main():
                 "not json", encoding="utf-8")
             assert str(tmp) not in (str(wavetops.SCRIPTS_DIR), str(wavetops.GROUPINGS_DIR))
 
-            def go(run_date, replies, argv=None):
+            def go(run_date, replies, argv=None, **more):
                 """Run main() for one date over the temporary folders.
                 Returns (exit value or exception class name, masked log)."""
                 stub.reset(replies)
@@ -180,7 +219,7 @@ def main():
                 argv = ["--date", run_date] if argv is None else argv
                 with contextlib.redirect_stdout(out):
                     try:
-                        code = run_wavetops.main(argv, groupings, scripts)
+                        code = run_wavetops.main(argv, groupings, scripts, **more)
                     except Exception as error:
                         code = type(error).__name__
                 return code, [mask(line) for line in out.getvalue().splitlines()]
@@ -327,8 +366,72 @@ def main():
                           bool(re.fullmatch(r"WAVETOPS RUN END " + STAMP.pattern + r" .+", raw[-1]))],
                          [True, True])
 
+            # --- the video step (ruled 2026-12-15) -------------------------
+            print("\nPART FIVE - run_wavetops, the video step")
+            good = GOOD[0] + "\n" + GOOD[1]
+            written = "WAVETOPS RUN END <stamp> written <tmp>/wavetops/script_2027-03-07.txt"
+            head = ["WAVETOPS RUN START <stamp> 2027-03-07",
+                    "WAVETOPS SELECT 2 of 2 groups",
+                    "WAVETOPS SCRIPT MODEL ok attempt 1"]
+            video.reset(say=True)
+            code, log = go("2027-03-07", [good])
+            tally.record("video step: called once, after the script lines and before RUN END",
+                         [code, log], [0, head + ["FIXTURE VIDEO STEP", written]])
+            tally.record("video step: given the script's lines, the run date and the scripts folder",
+                         [len(video.calls), video.calls[0][:3]],
+                         [1, ([GREETING] + GOOD, "2027-03-07", str(scripts))])
+            tally.record("video step: the script file is in place when it is called",
+                         video.calls[0][3], text_of([GREETING] + GOOD))
+
+            video.reset()
+            go("2027-03-07", [timeout_error(), timeout_error()])
+            tally.record("video step: a pattern-fallback script gets one like any other",
+                         [len(video.calls), video.calls[0][0]], [1, [GREETING] + PATTERN])
+            video.reset()
+            go("2027-03-14", [])
+            tally.record("video step: a clear-week script gets one like any other",
+                         [len(video.calls), video.calls[0][0]], [1, [GREETING, CLEAR]])
+
+            video.reset()
+            go("2027-03-21", [])
+            go(missing, [])
+            tally.record("video step: never called when no script was written "
+                         "(fallback morning, missing grouping file)",
+                         len(video.calls), 0)
+
+            video.reset(say=True)
+            code, log = go(None, [good],
+                           argv=["--date", "2027-03-07", "--script-only"])
+            tally.record("--script-only: script written, one SKIPPED line, RUN END unchanged",
+                         [code, log],
+                         [0, head + ["WAVETOPS VIDEO SKIPPED script only", written]])
+            tally.record("--script-only: the video step is not called; the file is written",
+                         [len(video.calls), script_file("2027-03-07")],
+                         [0, text_of([GREETING] + GOOD)])
+
+            video.reset(result=None)
+            code, log = go("2027-03-07", [good])
+            tally.record("a video not made (None): exit 0, RUN END keeps its outcome",
+                         [code, len(video.calls), log[-1]], [0, 1, written])
+
+            video.reset(result=RuntimeError("fixture: message not delivered"))
+            code, log = go("2027-03-07", [GOOD_AGAIN[0] + "\n" + GOOD_AGAIN[1]])
+            tally.record("a video step that raises: RUN START and no RUN END",
+                         [code, log], ["RuntimeError", head])
+            tally.record("... and the script file was already written",
+                         script_file("2027-03-07"), text_of([GREETING] + GOOD_AGAIN))
+
+            video.reset()
+            other = VideoStep()
+            code, log = go("2027-03-07", [good], video=other)
+            tally.record("an explicit video argument is used in place of the default",
+                         [code, len(other.calls), len(video.calls)], [0, 1, 0])
+            tally.record("the runner imports wavetops_video and neither digest nor deliver",
+                         [bool(re.search(r"^import wavetops_video$", Path(REPO, "run_wavetops.py").read_text(encoding="utf-8"), re.M))],
+                         [True])
+
             # --- the constants, the module shape, the plist ----------------
-            print("\nPART FIVE - folders, module shape, plist")
+            print("\nPART SIX - folders, module shape, plist")
             log_dir = paths.LOG_PATH.parent
             tally.record("SCRIPTS_DIR and GROUPINGS_DIR derive from paths.LOG_PATH",
                          [wavetops.SCRIPTS_DIR == log_dir / "wavetops",
@@ -371,9 +474,12 @@ def main():
             tally.record("plist: the program it names exists in the repo",
                          Path(REPO, Path(new["ProgramArguments"][1]).name).is_file(), True)
     finally:
-        anthropic.Anthropic, wavetops.load_env_file = saved
+        (anthropic.Anthropic, wavetops.load_env_file,
+         run_wavetops.wavetops_video.make_video) = saved
     restored = anthropic.Anthropic is saved[0] and wavetops.load_env_file is saved[1]
     tally.record("client and env loader restored", restored, True)
+    tally.record("video step restored",
+                 run_wavetops.wavetops_video.make_video is saved[2], True)
     tally.record("the live wavetops folder's listing is unchanged by this run",
                  listing(wavetops.SCRIPTS_DIR) == live_before, True)
 

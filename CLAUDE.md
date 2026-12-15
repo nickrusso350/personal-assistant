@@ -27,7 +27,7 @@ The assistant reports obligations that already exist; it never generates its own
 
 ## Standing design rulings (binding; reasoning in the summaries)
 
-- **Read-only boundary:** Gmail read, Calendar read. The one sanctioned write surface is the dedicated `Daily Digest` Reminders list.
+- **Read-only boundary:** Gmail read, Calendar read. The one sanctioned write surface is the dedicated `Daily Digest` Reminders list. Since 2026-12-15 there is a second, for the weekly video only: the iCloud Drive folder `~/Library/Mobile Documents/com~apple~CloudDocs/Wavetops/`, that folder only (see Rulings 2026-12-15).
 - **Identity is `(gmail message id, array position)`**, stored as `"<id>:<position>"`. Changing the ingestion unit changes the identity scheme — that is a project, not a fix.
 - **Fuzzy matching is banned on identity** — anything that resolves, deletes, or merges records. Deliberately widened once (S4, 2026-09-03) to the reminder-minting path, with guardrails: partition check, grouping log, members add-only. Display-layer collapse is a separate, bounded question.
 - **"One stop shop":** never suppress an obligation because another system tracks it. Dedup collapses display, never data.
@@ -710,7 +710,7 @@ Reopen triggers:
 
 ## Rulings 2026-12-13 (the week window; the script file; the Sunday job)
 
-Built in `wavetops.py`, a new runner `run_wavetops.py`, a new tracked plist, two test harnesses and three fixture files. Nothing on the 07:00 path: `deliver.py`'s closure (16 modules) and `watchdog.py`'s (3) hold none of the changed or new files, and `paths.py` and `digest.py` are untouched. `wavetops.py` now imports `paths` for `LOG_PATH`. The plist is tracked only, not installed; no kickstart has been run.
+Built in `wavetops.py`, a new runner `run_wavetops.py`, a new tracked plist, two test harnesses and three fixture files. Nothing on the 07:00 path: `deliver.py`'s closure (16 modules) and `watchdog.py`'s (3) hold none of the changed or new files, and `paths.py` and `digest.py` are untouched. `wavetops.py` now imports `paths` for `LOG_PATH`. The plist is tracked only, not installed; no kickstart has been run. (Corrected 2026-12-15: that was true when this section was written and stale by the evening — the agent was installed and bootstrapped on 12/13 and has run twice, a hand kickstart at 13:50 and the scheduled 19:00 run, both `MODEL ok attempt 1`, exit 0, `wavetops.err` 0.)
 
 Basis: a read-only pass the same day. The job is to run on Sunday evening, when the run day is spent, and under the old window ([run, run+6]) 39 of 175 selected items over 90 grouping files were dated the run day.
 
@@ -757,10 +757,126 @@ Honest limits:
 - The Sunday job is not watched by the watchdog. A missing script pages nobody; `wavetops.out` is read after the fact.
 - A spoken "Sunday" is the following Sunday. The script names weekdays, never dates.
 - The 11/23 "two to six lines" is now two to four.
-- Not yet seen: a run under launchd. Everything here is proven by fixture and by the $0 simulation; no script file has been written to the live folder, and no paid call was made in this build.
+- Not yet seen: a run under launchd. Everything here is proven by fixture and by the $0 simulation; no script file has been written to the live folder, and no paid call was made in this build. (Corrected 2026-12-15: seen twice on 12/13, and `script_2026-12-13.txt` is in the live folder. See the correction at the top of this section.)
 - The framework Python already holds whatever grant lets the other two agents run from `~/Documents`; that this job needs nothing further is expected, not proven, until the first watched run.
 
 Reopen triggers:
 - A Sunday script missing a timed event on the following Sunday: reopens the fetch horizon on the 07:00 path.
 - A Sunday with no script file that nobody noticed: reopens watching the job (the watchdog, or a line on Monday's page).
 - A listener hearing "Sunday" as the run day: reopens naming the last day ("next Sunday") in the fact sheet.
+
+## Rulings 2026-12-15 (the weekly avatar video)
+
+Built in a new module `wavetops_video.py`, the runner `run_wavetops.py`, two test harnesses and one new fixture file. Nothing on the 07:00 path: `deliver.py`'s closure (16 modules) and `watchdog.py`'s (3) hold none of the changed or new files. `send_push.py` is imported by the video module for `_never_connected` and is not edited. No paid call, no live Pushover send and no write into the iCloud folder was made in this build; the first paid end-to-end run is Nick's watched kickstart.
+
+What the Sunday job does now: after the script file is written, one paid xAI clip of the avatar speaking the script, saved into an iCloud Drive folder, and one Pushover message carrying the script and a link that plays the clip. No script file means no video and no message.
+
+The principle behind every rerun ruling: **a rerun may pay again only when the earlier attempt is known to have produced nothing.** If that cannot be known, the date is closed until Nick reopens it by hand.
+
+The brief's rulings (Nick, 2026-12-15):
+- **R1, the avatar.** Angelica. Her picture is the opening frame (`image`); her voice comes from the prompt's description; no named voice is used (`reference_audios` is never sent). The picture is `~/Documents/Claude/personal_assistant_avatar/IMG_3363.JPG`, outside the repo and never committed; the path is one setting, `AVATAR_IMAGE`. The prompt is fixed text (`PROMPT`) with the script's lines, joined by single spaces, inserted verbatim between the quotation marks by `str.replace`. Reopen trigger: the first Sunday video where she does not look or sound like her.
+- **R2, the xAI call.** `POST https://api.x.ai/v1/videos/generations`, bearer `XAI_API_KEY`, JSON `model` = `grok-imagine-video-1.5`, `prompt`, `image` = `{"url": "data:image/jpeg;base64,..."}`, `duration`, `resolution` = `720p`; the answer carries `request_id`. **Sent once, never retried**: a send that times out or errors may have been accepted and billed, so it raises into the failure path. This is "timeouts on writes raise, never retry" applied to a paid request. The request id is written to disk before waiting begins. Waiting is `GET https://api.x.ai/v1/videos/{request_id}` until `status` is `done` (also seen: `pending`, `failed`); it is an idempotent read. On `done`: `video.url`, `video.duration`, `video.respect_moderation`, `usage.cost_in_usd_ticks` (one dollar is 10,000,000,000 ticks), and the clip is downloaded at once because the link is temporary.
+- **R3, clip length.** `duration = min(15, ceil(words / 2.5 + 1))`, `words` the whitespace-split count of the whole script (`clip_seconds`, in whole-number arithmetic). Reopen trigger: the first clip where she is cut off; the remedy is a lower word budget, not a faster pace.
+- **R4, where the clip lives.** `~/Library/Mobile Documents/com~apple~CloudDocs/Wavetops/` (`CLIPS_DIR`). A second sanctioned write surface beside the Reminders list, and that folder only. Every week's clip is kept; nothing is pruned. The clip appears there complete — downloaded elsewhere, then renamed in — because a Shortcut on the phone plays the most recently modified file.
+- **R5, delivery.** One Pushover message each Sunday through the digest's Pushover application, after the clip is saved: the script as the message, `url` = `shortcuts://run-shortcut?name=Wavetop`, `url_title` = `This week's video`. No imperatives anywhere in it.
+- **R6, a failed or missing video.** Any failure after the script exists produces one message stating the video was not made, then the script, with no link. The cause is logged as xAI's own response text. No matcher is written for a cause never captured.
+- **R7, no balance read.** Ruled and withdrawn the same day. No Management API, no second key.
+- **R8, logging.** `WAVETOPS VIDEO` lines in `wavetops.out`, enough to pair a send with its outcome; no key and no script text.
+
+The eighteen items ruled after the Step 1 report:
+1. Message title `This week's wave-tops`, the same on a failed week.
+2. Clip file name `wavetop_YYYY-MM-DD.mp4`, dated by the run date.
+3. One paid clip per run date. If that date's clip is already saved: no second clip, no second message, `WAVETOPS VIDEO SKIP already made <path>`. A paid clip is never overwritten.
+4. The clip downloads into the logs `wavetops` folder and is then moved into the iCloud folder.
+5. A failed move leaves the downloaded clip in the logs folder and sends the not-made message.
+6. The request id file is `request_YYYY-MM-DD.txt` in the logs `wavetops` folder. A rerun that finds one with no saved clip resumes the wait and never sends again.
+7. Poll every 10 s; timeouts 120 s for the send, 60 s for a status read, 300 s for the download; overall wait limit 15 minutes.
+8. A failed status read is logged and polling continues to the limit. A status other than `done` or `failed` keeps waiting.
+9. Three download attempts.
+10. No moderation matcher. A failure is `status` `failed`, or `done` with no `video.url`. `respect_moderation` is logged as returned and decides nothing.
+11. Fixtures are self-authored in the captured `done` body's shape. No `failed` body has been captured; that fixture is marked an unverified shape.
+12. The message is one script line per message line. Failed week: `This week's video was not made.` on the first line, then the script lines.
+13. A Pushover send that fails raises and the run exits non-zero.
+14. The video step runs before `RUN END`, which keeps its `written <path>` outcome. Exit 0 when a failed video's message was delivered.
+15. Clear-week and pattern-fallback scripts get a video like any other.
+16. Sync lag (the message arriving before iCloud has the clip on the phone) is a recorded limit; the watched kickstart measures it.
+17. A script over 35 words is a recorded limit; `WAVETOPS VIDEO OVER <words> words` is logged.
+18. `--script-only` on the runner writes the script and skips the video step and the message, with one line, `WAVETOPS VIDEO SKIPPED script only`.
+
+Also ruled after Step 1: the video module makes its own Pushover post, as `watchdog.py` does, with the 11/07 retry boundary (`send_push._never_connected` imported, `send_push.py` unedited); the video step is an injectable argument of `run_wavetops.run()`; the tests answer four addresses only (the send, the status read, the clip link, Pushover) and fail on any other.
+
+Confirmed as built after Step 2 (eight):
+1. The clip folder is listed before the paid send; if it cannot be listed the run fails before paying and the not-made message goes out.
+2. The Pushover keys are checked before anything is spent; a missing one raises.
+3. A `.wavetop_<date>.mp4.icloud` placeholder counts as already made.
+4. Download retries wait 10 s.
+5. xAI's text is logged up to 600 characters with line breaks as spaces; for an exception only the class name is logged, so neither a key nor the clip's link reaches the log.
+6. Log lines `RESUME <id>`, `READ FAILED`, `DOWNLOAD ATTEMPT`, `PUSH ATTEMPT`, `NOT MADE delivered`.
+7. A status read that is not HTTP 200 is a failed read and polling continues.
+8. An empty request file is a failure; nothing is sent.
+
+Rerun rulings, after Step 2 and Step 3:
+- **A, after an errored send.** Known to have produced nothing: the connection was never established (`_never_connected`), or xAI answered 4xx. No marker; a same-day rerun may send. Anything else is ambiguous — a timeout, a connection dropped after the request went out, a 5xx — and leaves the marker `closed_<date>.txt` in the logs `wavetops` folder. A rerun that finds it sends nothing to xAI and no second not-made message, and logs `WAVETOPS VIDEO BLOCKED <path>`. Nick reopens the date by deleting the marker.
+- **B, after a failed generation.** `failed` is terminal and known. The request file is renamed to `request_<date>.failed.txt`, so it is not resumed and a same-day rerun sends a new request. A cost in the `failed` body is logged (`WAVETOPS VIDEO COST`).
+- **C, after a failed move.** A rerun that finds that date's downloaded clip in the logs folder skips the wait and the download, retries the move and delivers. No request to xAI.
+- **D, `done` with no link.** Treated like B: terminal and known. The id is retired the same way, the cost is on the `CLIP` line when the body carries one, and the not-made message is sent.
+- A wait that hit the 15-minute limit is unchanged: the id stays and a rerun resumes it.
+
+Confirmed as built after Step 3 (six):
+1. The names `closed_<date>.txt` and `request_<date>.failed.txt`; a second retired request the same day overwrites the first.
+2. Also closing the date: a 200 with no `request_id`, any status that is neither 200 nor 4xx, and a request id that could not be written to disk after a successful send.
+3. The order a rerun checks: saved clip, held clip, request id, marker. A request id beside a marker resumes.
+4. Log lines `CLOSED`, `CLOSE FAILED`, `BLOCKED`, `HELD`, `COST`, `REQUEST RETIRED`, `REQUEST KEPT`, and the runner's `SKIPPED script only`.
+5. A blocked rerun ends `RUN END … written <path>` with exit 0; the `BLOCKED` line is what shows it.
+6. Case C when the move fails again: the clip stays and another not-made message is sent.
+
+Ruled at Step 4:
+- A Sunday with no script file at all (the morning digest failed, or no grouping file) is unchanged: a log line only, no message. The watchdog already reports a failed morning.
+- Whether the watchdog watches the Sunday job is still open and not part of this build.
+
+Log lines, all `WAVETOPS VIDEO …`, none carrying a key, the script or the clip's link: `SKIP already made <path>`; `OVER <words> words`; `SEND <model> <words> words <seconds>s <resolution>`; `REQUEST <id>`; `RESUME <id>`; `HELD <path>`; `CLOSED <path>` / `CLOSE FAILED <what>`; `BLOCKED <path>`; `STATUS <status>` on each change; `READ FAILED <what>`; `COST $<cost>`; `REQUEST RETIRED <id>` / `REQUEST KEPT <what>`; `CLIP <seconds>s $<cost> moderation <as returned>`; `DOWNLOAD ATTEMPT <i>/<n> failed: <what>`; `SAVED <path> <bytes> bytes`; `DELIVERED`; `FAILED <stage> <cause>`; `NOT MADE delivered`; `PUSH ATTEMPT <i>/<n> failed: <what>`; and the runner's `SKIPPED script only`. A paired good week reads `SEND`, `REQUEST`, `STATUS …`, `CLIP`, `SAVED`, `DELIVERED`, inside `WAVETOPS RUN START` / `RUN END`. Failure stages: `folder`, `key`, `image`, `send`, `request`, `generation`, `link`, `wait`, `download`, `save`.
+
+Files the job leaves in the logs `wavetops` folder, beside `script_<date>.txt`: `request_<date>.txt` (the id being waited on), `request_<date>.failed.txt` (a retired id), `closed_<date>.txt` (the marker; delete it to reopen the date), and `wavetop_<date>.mp4` only while a clip is held after a failed move.
+
+Measured and observed on 12/14 and 12/15, outside this build; none of it re-measured here:
+- 27 words ended at 9.94 s and 20 words ended at 7.96 s, measured by Chat from the clips' audio tracks (ffmpeg silence detection); that is R3's basis.
+- A 15 s clip at 720p cost $2.11; a 9 s clip cost $1.27.
+- The captured `done` body, link masked: `{"status":"done","video":{"url":"https://REDACTED","duration":9,"respect_moderation":true},"model":"grok-imagine-video-1.5","usage":{"cost_in_usd_ticks":12700000000},"progress":100}`. It is the only captured body.
+- Tapping the `shortcuts://` link in Pushover plays the newest clip in the folder.
+- A scheduled-path probe on 12/15 showed the framework Python can list and read the Wavetops folder under launchd with no permission prompt. Writing there is not yet proven. (The Claude Code session's own shell cannot list that folder: "Operation not permitted". A Terminal or session pass proves nothing about the scheduled path, in either direction.)
+- The account's billing as Nick set it on 12/15: auto top-up below $5, by $5, with a $15 monthly maximum. No balance read and no management key (R7).
+
+Correction to the 12/13 record: the Sunday agent was not "tracked only". It was installed and bootstrapped on 12/13 and ran twice that day. The lines are corrected in place in that section.
+
+Code's readings, not ruled:
+- The picture is read before the `SEND` line is printed, so a missing picture never logs a send.
+- On a `done` answer with no link the logged cause is the answer re-serialised by `json.dumps`, not xAI's raw bytes; a `done` body with a link is never logged, because it holds the link.
+- A cost is logged only when `usage.cost_in_usd_ticks` is a number; otherwise the `CLIP` line says `not reported`.
+- `--script-only` still makes up to two model calls and replaces that date's script file.
+- `make_video` returns `None` both for a video not made and for a blocked date; the log lines tell them apart.
+- The video module defines its own attempt count and wait for the message (3, 60 s), restated from `send_push.py`, not imported.
+
+Proof: `test_wavetops_video.py` on `fixtures/wavetops_video_fixtures.json`, 65 results (`3d9017e41bbf475283560684eb7bf36a`); `test_run_wavetops.py` 52 results (`69107470c1a9e977403ae01fb192e834`); each on three runs, and all 19 offline suites exit 0. Every scenario pins the calls to each address, the waits, the files left behind, the message and every log line; expectations were typed from the rulings before the run. Mutations in scratch copies, each failing its suite: the send retried after a timeout (3 results fail) and after a 5xx (1) — "sent once" has its own proof because it is the ruling with money attached — and 19 more on the module (A four ways, B two, C, D, skip, resume, the length rule, the `failed` status, the link on a failed week, the message's retry boundary, download attempts, the request id file, a failed read, the over-35 line, the wait limit) and 3 on the runner (`--script-only` ignored, the step never called, the step called with no script). `preview_digest.py` output is byte-identical to a same-day run from a clean `git archive` of `088df23` (`2192562e7a0e33aba17b32352942c65f` on 2026-12-15; the value is date-dependent).
+
+Honest limits:
+- No `failed` body and no moderated result has ever been captured. Those fixtures are unverified shapes; the code reads only `status` and `video.url` and logs the body.
+- Whether xAI bills a failed generation is not known. A rerun after B or D sends a new paid request.
+- Writing into the iCloud folder from the scheduled job is unproven until the first watched run. If it is denied, the folder listing or the move fails and the not-made message goes out; a denied listing costs nothing, a denied move leaves a paid clip held in the logs folder for case C.
+- The message can arrive before iCloud has put the clip on the phone.
+- A script over 35 words gets a 15-second clip and can be cut off. A length-only script of 38 to 42 words (12/12, R8) is in that range.
+- The Sunday job is not watched. A Sunday where it never starts is silent, and a Sunday with no script produces no message.
+- A Pushover failure raises: the run ends non-zero, possibly with the clip saved and nobody told. A rerun then finds the clip and skips, so that week's message is never sent.
+- A closed date stays closed until the marker is deleted by hand, and a blocked run tells nobody but the log. If the marker cannot be written (`CLOSE FAILED`) the date is not closed.
+- The scheduled interpreter listed and read the iCloud folder on 12/15 with no permission prompt; whether a grant attaches to the binary is not known; a framework upgrade is a reason to re-run the probe, and it reopens the grants recorded on 10/04 and 10/10.
+- Timed events on the following Sunday after about 07:00 are not visible to the script (12/13).
+
+Reopen triggers:
+- The first Sunday video where she does not look or sound like her: reopens R1 (the picture, the prompt, a named voice).
+- The first clip where she is cut off: reopens the word budget (R3); the remedy is fewer words, not a faster pace.
+- The first captured `failed` or moderated body: reopens items 10 and 11 — replace the unverified fixtures with the captured shape and decide whether a matcher is warranted.
+- A `WAVETOPS VIDEO COST` line on a failed generation, or a bill showing one charged: reopens B and D (whether a rerun should pay again).
+- The watched kickstart failing at `folder` or `save`: reopens R4 (the grant for the scheduled Python, or the folder).
+- A Sunday message that arrives before the clip is on the phone often enough to matter: reopens item 16 (a wait before the message).
+- A Sunday with no message that nobody noticed: reopens watching the job (open since 12/13).
+
+Open, not ruled: whether the watchdog watches the Sunday job.
