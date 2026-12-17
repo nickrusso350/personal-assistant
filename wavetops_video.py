@@ -40,7 +40,11 @@ What make_video() does, in order:
   6. on `done`, downloads the clip at once (the link is temporary; three
      attempts, item 9) into the logs wavetops folder, then renames it into
      the clip folder, so the clip appears there complete (R4, item 4);
-  7. one Pushover message (R5): the script, one line per line, with the
+  7. waits SYNC_WAIT_SECONDS (ruled 2026-12-16), so iCloud has time to
+     carry the clip to the phone. A fixed pause: nothing confirms the
+     upload (see Honest limits). Only a run that has just moved a clip
+     into the clip folder waits;
+  8. one Pushover message (R5): the script, one line per line, with the
      Shortcut link. Its own post, as watchdog.py has its own; send_push.py
      is imported for the 11/07 retry boundary only and is not edited.
 
@@ -77,6 +81,7 @@ Log lines, none carrying a key, the script, or the clip's link:
   WAVETOPS VIDEO CLIP <seconds>s $<cost> moderation <as returned>
   WAVETOPS VIDEO DOWNLOAD ATTEMPT <i>/<n> failed: <what>
   WAVETOPS VIDEO SAVED <path> <bytes> bytes
+  WAVETOPS VIDEO SYNC WAIT <seconds>s    the pause before the message
   WAVETOPS VIDEO DELIVERED               the good-week message was accepted
   WAVETOPS VIDEO FAILED <stage> <cause>
   WAVETOPS VIDEO NOT MADE delivered      the failed-week message was accepted
@@ -92,7 +97,12 @@ Honest limits:
   blocked by it tells nobody but the log.
 - If the marker cannot be written the date is not closed (CLOSE FAILED).
 - A script over OVER_WORDS words gets a 15-second clip and may be cut off.
-- The message can arrive before iCloud has put the clip on the phone.
+- The message waits SYNC_WAIT_SECONDS after the clip lands in the clip
+  folder, then sends. Nothing confirms the upload finished: brctl reports no
+  per-file state for this folder (BRCloudDocsErrorDomain:30, probed
+  2026-12-16) and PyObjC is absent from the production interpreter, so the
+  Mac has no readable signal. A slow network or a larger clip can outrun the
+  wait, and the first tap then opens the previous clip.
 - A Pushover failure raises (item 13): the run ends non-zero with the clip
   saved and nobody told.
 """
@@ -137,6 +147,10 @@ PUSHOVER_URL = "https://api.pushover.net/1/messages.json"
 PUSH_TIMEOUT = 15
 PUSH_ATTEMPTS = 3            # send_push.py's values, restated, not imported
 PUSH_WAIT_SECONDS = 60
+# The pause after the clip lands in the clip folder, so the message does not
+# beat iCloud's upload to the phone. Fixed, never confirmed: see Honest
+# limits.
+SYNC_WAIT_SECONDS = 150
 TITLE = "This week's wave-tops"
 LINK_URL = "shortcuts://run-shortcut?name=Wavetop"
 LINK_TITLE = "This week's video"
@@ -524,6 +538,8 @@ def make_video(lines, run_date, work_dir=None, clips_dir=None, image=None):
         print("WAVETOPS VIDEO NOT MADE delivered")
         return None
     if made_now:
+        print(f"WAVETOPS VIDEO SYNC WAIT {SYNC_WAIT_SECONDS}s", flush=True)
+        time.sleep(SYNC_WAIT_SECONDS)
         notify(lines, True, user, token)
         print("WAVETOPS VIDEO DELIVERED")
     return clip

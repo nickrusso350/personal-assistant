@@ -799,7 +799,7 @@ The eighteen items ruled after the Step 1 report:
 13. A Pushover send that fails raises and the run exits non-zero.
 14. The video step runs before `RUN END`, which keeps its `written <path>` outcome. Exit 0 when a failed video's message was delivered.
 15. Clear-week and pattern-fallback scripts get a video like any other.
-16. Sync lag (the message arriving before iCloud has the clip on the phone) is a recorded limit; the watched kickstart measures it.
+16. Sync lag (the message arriving before iCloud has the clip on the phone) is a recorded limit; the watched kickstart measures it. (Superseded 2026-12-16: the kickstart showed the lag and did not time it; a fixed wait now precedes the message. See Rulings 2026-12-16.)
 17. A script over 35 words is a recorded limit; `WAVETOPS VIDEO OVER <words> words` is logged.
 18. `--script-only` on the runner writes the script and skips the video step and the message, with one line, `WAVETOPS VIDEO SKIPPED script only`.
 
@@ -861,8 +861,8 @@ Proof: `test_wavetops_video.py` on `fixtures/wavetops_video_fixtures.json`, 65 r
 Honest limits:
 - No `failed` body and no moderated result has ever been captured. Those fixtures are unverified shapes; the code reads only `status` and `video.url` and logs the body.
 - Whether xAI bills a failed generation is not known. A rerun after B or D sends a new paid request.
-- Writing into the iCloud folder from the scheduled job is unproven until the first watched run. If it is denied, the folder listing or the move fails and the not-made message goes out; a denied listing costs nothing, a denied move leaves a paid clip held in the logs folder for case C.
-- The message can arrive before iCloud has put the clip on the phone.
+- Writing into the iCloud folder from the scheduled job is unproven until the first watched run. (Corrected 2026-12-16: proven by the watched kickstart of 2026-12-15. See Rulings 2026-12-16.) If it is denied, the folder listing or the move fails and the not-made message goes out; a denied listing costs nothing, a denied move leaves a paid clip held in the logs folder for case C.
+- The message can arrive before iCloud has put the clip on the phone. (Superseded 2026-12-16: a fixed 150-second wait, unconfirmed. See Rulings 2026-12-16.)
 - A script over 35 words gets a 15-second clip and can be cut off. A length-only script of 38 to 42 words (12/12, R8) is in that range.
 - The Sunday job is not watched. A Sunday where it never starts is silent, and a Sunday with no script produces no message.
 - A Pushover failure raises: the run ends non-zero, possibly with the clip saved and nobody told. A rerun then finds the clip and skips, so that week's message is never sent.
@@ -880,3 +880,30 @@ Reopen triggers:
 - A Sunday with no message that nobody noticed: reopens watching the job (open since 12/13).
 
 Open, not ruled: whether the watchdog watches the Sunday job.
+
+## Rulings 2026-12-16 (the sync wait)
+
+Changed: `wavetops_video.py` and `test_wavetops_video.py`, with this file and the README. Nothing on the 07:00 path: no digest kickstart is owed. No paid call and no live Pushover send was made in this build.
+
+What was seen on 2026-12-15, the first watched kickstart of the Sunday job, on `222a6cb`: the run was clean under launchd (29 words, a 13-second clip, $1.83, saved into the iCloud folder, `DELIVERED`, exit 0, `wavetops.err` 0), which proves the scheduled job can write into that folder. The message reached the phone before the clip did: the first tap on the link played the previous clip, and a second tap played the new one. That is item 16's recorded limit, met.
+
+Ruled (Nick, 2026-12-16):
+
+1. A fixed wait of 150 seconds (`SYNC_WAIT_SECONDS`) between the clip landing in the clip folder and the message. `WAVETOPS VIDEO SYNC WAIT 150s` is printed and flushed before the sleep, so the log shows the wait began even if the run dies in it.
+2. The wait sits inside `make_video`'s existing `if made_now:` branch. It runs on every path that has just moved a clip into the folder (a fresh clip, and rerun case C) and on no other: a skip sends nothing and does not wait, and a failed week sends its not-made message at once.
+3. 150 is a judgment, not a measurement. The 12/15 lag was not timed. The scheduled run of Sunday 2026-12-20 is the first live reading.
+4. No paid kickstart for this change. The proof is offline, and the 19:00 run on 2026-12-20 is the live proof.
+
+Why a fixed wait and not a confirmed one. Three $0 probes on 2026-12-16, all negative:
+
+- `brctl status` on the folder returns `BRCloudDocsErrorDomain:30` ("Client zone not found") and the daemon's log shows `Not Entitled`. `brctl quota` answers, so the tool is alive; per-file state is closed to it.
+- PyObjC is not installed on the production interpreter (`No module named 'Foundation'`). Installing it would be a seventh pin and a change to the interpreter the grants attach to. Not taken for one wait.
+- The clip's extended attributes carry no upload state.
+
+Proof: with the module patched and the expectations not yet touched, `test_wavetops_video.py` failed exactly 20 of 65 results, every one a delivery-path case, each differing from its expectation only by the `SYNC WAIT` line after `SAVED` and 150 in the waits. Those 20 expectations were then updated (150 ahead of any Pushover retry wait). The failure-path and skip cases were not edited and still pass, which is the proof of item 2. Now 65 results, 0 failed (`3d9017e41bbf475283560684eb7bf36a`); `test_run_wavetops.py` 52 results (`69107470c1a9e977403ae01fb192e834`); all 17 `test_*.py` suites exit 0.
+
+Honest limits:
+
+- Nothing confirms the upload finished. A slow network or a larger clip can outrun the wait, and the first tap then plays the previous clip.
+- The run now holds for 150 seconds with the clip already saved. A Pushover failure after the wait is the limit recorded on 12/15, reached 150 seconds later: the run ends non-zero with the clip saved and nobody told.
+- Noticed, not ruled: `OVER_WORDS` is 35 and the script's word budget is 37, so a script of 36 or 37 words is inside its budget and still in the band that may be cut off.
