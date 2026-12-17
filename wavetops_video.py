@@ -77,6 +77,7 @@ Log lines, none carrying a key, the script, or the clip's link:
                                          (REQUEST KEPT <what> when the
                                          rename failed)
   WAVETOPS VIDEO STATUS <status>         on each change
+  WAVETOPS VIDEO STATUS pending (HTTP 202)  xAI still working
   WAVETOPS VIDEO READ FAILED <what>      a status read; polling continues
   WAVETOPS VIDEO CLIP <seconds>s $<cost> moderation <as returned>
   WAVETOPS VIDEO DOWNLOAD ATTEMPT <i>/<n> failed: <what>
@@ -279,8 +280,10 @@ def send(prompt, seconds, picture, key):
 
 def wait(request_id, key):
     """Poll until `done` or `failed`. Returns the `done` answer as a dict.
-    A failed read - an exception, a status other than 200, a body that is
-    not a JSON object - is logged and polling continues to the limit."""
+    HTTP 202 is xAI still working (ruled 2026-12-16): STATUS pending, once,
+    and polling continues. A failed read - an exception, any other status
+    but 200, a body that is not a JSON object - is logged and polling
+    continues to the limit."""
     started = _now()
     shown = None
     while _now() - started < WAIT_LIMIT_SECONDS:
@@ -293,6 +296,14 @@ def wait(request_id, key):
         except Exception as error:
             problem = type(error).__name__
         else:
+            if response.status_code == 202:
+                # xAI's "still working" answer (seen 2026-12-15).
+                # Read by its code alone; the body is not read.
+                if shown != "pending":
+                    print("WAVETOPS VIDEO STATUS pending (HTTP 202)")
+                    shown = "pending"
+                time.sleep(POLL_SECONDS)
+                continue
             if response.status_code != 200:
                 problem = f"HTTP {response.status_code}"
             else:

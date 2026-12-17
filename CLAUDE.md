@@ -907,3 +907,13 @@ Honest limits:
 - Nothing confirms the upload finished. A slow network or a larger clip can outrun the wait, and the first tap then plays the previous clip.
 - The run now holds for 150 seconds with the clip already saved. A Pushover failure after the wait is the limit recorded on 12/15, reached 150 seconds later: the run ends non-zero with the clip saved and nobody told.
 - Noticed, not ruled: `OVER_WORDS` is 35 and the script's word budget is 37, so a script of 36 or 37 words is inside its budget and still in the band that may be cut off.
+
+### Addendum: the HTTP 202 status line (ruled 2026-12-16)
+
+Seen on 2026-12-15: six `WAVETOPS VIDEO READ FAILED HTTP 202` lines, then `STATUS done`. HTTP 202 is xAI's "still working" answer to a status read; nothing failed. The 12/15 Step 2 confirmation that any status other than 200 is a failed read produced it.
+
+Ruled (Nick): in `wait()`, a 202 is judged by its code alone and its body is not read. It is logged once as `WAVETOPS VIDEO STATUS pending (HTTP 202)`, under the existing print-on-change rule, and polling continues every `POLL_SECONDS`. Any other status but 200 stays a failed read.
+
+Proof: the new case (three 202 answers, then `done`) was added first and failed against the unpatched code, which logged three `READ FAILED HTTP 202` lines (66 results, 1 failed). After the code change: 66 results, 0 failed (`71cc725446700c384d937d8844f02f59`); all 17 `test_*.py` suites exit 0. The case's 202 body is empty, so it passes only if the body is not read. The 65-result figure in the section above predates this addendum.
+
+Limit: no live 202 body has been captured; anything xAI puts in it (a progress figure, say) is not seen. First live reading: the scheduled run of 2026-12-20.
