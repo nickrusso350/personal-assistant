@@ -647,9 +647,24 @@ def _log(k, n, reason=None):
 
 
 def _rank(record, run_date):
-    """Duration descending, then chronological: the order inside a tier
-    after the flights (ruled 2026-11-07, unchanged 2026-11-25)."""
-    return (-_duration_minutes(record, run_date), _chrono_key(record))
+    """Timed before all-day, then duration descending, then chronological:
+    the order inside a tier after the flights.
+
+    The first term is ruled 2026-12-17 (superseding the 2026-10-30 cap
+    ordering): a record with a clock sorts ahead of one without, so an
+    all-day entry never outranks a timed meeting - a short meeting is
+    easier to forget than a long all-day event. The test is exact, on the
+    record the item speaks from: `time is not None`. The other two terms
+    are the 2026-11-07 ones, kept inside each half because duration is the
+    only rough stand-in for importance the code can see; a chronological
+    order there was read against the corpus the same day and withdrawn (it
+    cut a five-hour entry for a fifteen-minute one).
+
+    Left as they fall out, no clause (ruled 2026-12-17): an entry under
+    way (R15) and a meeting written with no clock are all-day here.
+    """
+    return (0 if record.get("time") is not None else 1,
+            -_duration_minutes(record, run_date), _chrono_key(record))
 
 
 def select(grouping, run_date):
@@ -666,8 +681,9 @@ def select(grouping, run_date):
       when    _spoken_when()'s result, on flights and rentals only -
               computed here once, because the silences need the spoken day
     chosen is in rank order: tier 1 - flights in calendar order, then
-    entries and texts by duration descending, ties chronological - then
-    tier 2 by the same duration rule. silenced holds the rentals and stays a
+    entries and texts, timed before all-day (ruled 2026-12-17), each by
+    duration descending, ties chronological - then tier 2 by the same
+    rule (_rank). silenced holds the rentals and stays a
     flight silenced, in file order; they hold no slot (R11). A fallback
     morning returns ([], []).
 

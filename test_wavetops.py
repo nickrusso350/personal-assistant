@@ -16,8 +16,9 @@ with no "expected" prints UNPINNED and also counts as a failure, so a case
 added without a pin cannot pass silently. Any failure exits non-zero.
 Expectations are pinned from a captured run read before pinning, never
 typed ahead of it (first 2026-11-07; re-pinned 2026-11-11, 2026-11-25,
-2026-12-12 for the cap of three, and 2026-12-13 for the week window, run+1
-through run+7).
+2026-12-12 for the cap of three, 2026-12-13 for the week window, run+1
+through run+7, and 2026-12-17 for timed before all-day as the first rank
+term).
 
 --stub runs the 10/20 stub check: every clause test is replaced so it admits
 everything as a flight (_is_travel -> True, _is_task -> False,

@@ -917,3 +917,44 @@ Ruled (Nick): in `wait()`, a 202 is judged by its code alone and its body is not
 Proof: the new case (three 202 answers, then `done`) was added first and failed against the unpatched code, which logged three `READ FAILED HTTP 202` lines (66 results, 1 failed). After the code change: 66 results, 0 failed (`71cc725446700c384d937d8844f02f59`); all 17 `test_*.py` suites exit 0. The case's 202 body is empty, so it passes only if the body is not read. The 65-result figure in the section above predates this addendum.
 
 Limit: no live 202 body has been captured; anything xAI puts in it (a progress figure, say) is not seen. First live reading: the scheduled run of 2026-12-20.
+
+## Rulings 2026-12-17 (the cap's ordering: timed before all-day)
+
+Changed: `wavetops.py` (`_rank` and `select()`'s docstring) and `fixtures/wavetops_fixtures.json`, with this file, the README (file map and Known limitations) and `test_wavetops.py`'s docstring (the re-pin date). Nothing on the 07:00 path: none of `deliver.py`, `digest.py`, `watchdog.py` or `preview_digest.py` imports `wavetops`, so no kickstart was owed. No paid call was made.
+
+Ruled (Nick, 2026-12-17; supersedes the 2026-10-30 cap ordering, "every travel leg first, then remaining by duration descending, ties chronological"):
+
+- Items that survive the cap of three are ordered: travel legs, then timed calendar meetings, then all-day calendar events. Inside each: duration descending, calendar order as the tiebreak.
+- Nick's reason: a short, important meeting is easier to forget than a long all-day event, so an all-day entry must never outrank a timed meeting.
+- Everything else stays as built: the 11/25 tiers and their parts, the hotel and rental silences, the `Task: ` skip, multi-day handling, the cap of three, and the spoken order in `fact_sheet` (calendar order).
+
+Withdrawn the same day: calendar order as the tiebreak inside each tier, with no duration term. It was the first form of the ruling and was read against the corpus ($0, read-only) before anything was built. The selected three changed in 8 of 9 live files and 5 of 6 replayed files with more than three eligible items, and inside the timed tier "earliest wins" cut the latest item of the week whatever it was: a five-hour entry for a fifteen-minute refund check (live 11-18 and 11-19) and a meeting titled MANDATORY for a fifteen-minute payment check (replay 10-10 and 10-11). Duration is kept inside each tier because it is the only rough stand-in for importance the code can see.
+
+As built:
+
+- One sort term, first in `_rank`: `0 if record.get("time") is not None else 1`, then the 11/07 pair (duration descending, `_chrono_key`). The four `select()` call sites are unedited; each already keys on `_rank`. Flights are keyed by `_chrono_key` alone, as before.
+- Reading 1, accepted: the test is the clock on the record the item speaks from, not `_is_all_day`. A text appointment with no clock therefore ranks in the all-day half; after the all-day calendar entries, since it has no duration.
+- Reading 2, accepted as the same principle one tier down, not a special case: the term also applies inside the 11/25 lower tier, so a rental (timed) now outranks a stay's trip item (all-day); until now the stay's days outranked the rental's hour. Recorded behavior, no clause. Proven by fixture only (`tier_two_takes_what_is_left`): no file in the corpus has a timed and an all-day lower-tier item eligible together, so no corpus file exercises it and none changes its selected three because of it.
+- Reading 3: "tier" in `wavetops.py` still means the 11/25 tiers (1: flights, entries, texts; 2: rentals, trips). The docstrings call the new term "timed before all-day" to keep the two apart.
+
+Accepted behavior, left as it falls out, no clause (Nick, 2026-12-17):
+
+- A multi-day entry already under way (R15) is all-day, so it ranks in the bottom tier. On the live 11-18 file the class in progress drops out of the three.
+- A meeting written on the calendar with no clock is all-day. On the live 12-15 file a tentative meeting with no time falls below a photo appointment and an evening entry, and drops out.
+- Reopen trigger for both: Nick hears a Sunday script and finds something missing.
+
+Measured ($0, selection only), each file's own date as run date, `select()` as built against `select()` at `3891047`:
+
+- Live `groupings/`, 48 files (10-31 through 12-17): 9 hold more than three eligible items; the selected three change in 7. Named in the brief and as expected: 11-18 is the five-hour duty, the practice and the ceremony; 12-15 is the two timed entries and one all-day entry. The other five (11-10, 11-11, 11-12, 12-12, 12-16) each trade one all-day entry for one timed entry. 11-19 does not change.
+- Replay `groupings_replay/`, 41 files (09-21 through 10-31): 6 over three, 0 change. The five differences the withdrawn rule produced are gone.
+- The 17 scratch backfill files not in the replay folder (09-04 through 09-20): 4 over three, 0 change.
+- Spoken order is `fact_sheet`'s, so the same three are spoken in the same order under either rule.
+
+Proof: `test_wavetops.py` 71 cases (`266292d9c39c1d22e5d6ca7eb83cea01`) on three runs. Two cases re-pinned (`allday_remaining_span`, `tier_two_takes_what_is_left`) and five added (`timed_long_late_beats_short_early`, `allday_never_outranks_timed`, `timed_fill_before_allday`, `under_way_ranks_all_day`, `text_no_clock_ranks_all_day`), pinned by script from a captured run read first. Mutations in scratch copies of the tree: the code at `3891047` fails 6 cases against the new fixtures, `allday_never_outranks_timed` among them; the withdrawn chronological rule fails 10, `timed_long_late_beats_short_early` among them. All 17 `test_*.py` suites exit 0, and `attributed_body_fixtures.py`, `imessage_fixtures.py` and `primary_fixtures.py` in their offline modes; the other four wave-tops md5s did not move (`7a984fc7c47c2226907f6eab39dbc8b0`, `df42f862fd88ff26b3ca49bc683e6620`, `69107470c1a9e977403ae01fb192e834`, `71cc725446700c384d937d8844f02f59`). `preview_digest.py` output is byte-identical to a same-day run from a clean `git archive` of `3891047` (`bc78baaa4e4e3c8b91fd74a80c426d17` on 2026-12-17; the value is date-dependent). Outputs live in `../personal_assistant_scratch/2026-12-17/` and its `mut/` and `suites/` folders.
+
+Honest limits:
+
+- An unmarked calendar to-do is timed and usually short, so it now outranks every all-day event. In 2 of the 7 changed live files (11-12, 12-12) a fifteen-minute payment check enters the three ahead of an all-day entry. The `Task: ` marker is the remedy; no real entry carries it yet (12/12).
+- Duration still decides inside the timed tier, so a long routine entry outranks a short important one there. The ruling fixes all-day against timed only.
+- On replay 10-10 and 10-11 a hotel check-in written as a timed calendar entry, not a `Stay` title (the 12/12 limit), holds one of the three.
+- No live Sunday run has yet been ordered by this rule. First live reading: the scheduled run of 2026-12-20.
